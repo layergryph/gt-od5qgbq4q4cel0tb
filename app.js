@@ -2,7 +2,7 @@
  * shell in lib/. Structure A (approved v1): Home · People · ＋ · Shop · Money. */
 (function () {
   'use strict';
-  const APP_BUILD = '3';
+  const APP_BUILD = '4';
   const E = window.GTEngine, S = window.GTStore, LG = window.LG;
   const $ = s => document.querySelector(s), app = $('#app');
   const esc = LG.esc, uid = LG.uid, toast = LG.toast, openSheet = LG.openSheet, closeSheet = LG.closeSheet;
@@ -144,7 +144,7 @@
   function peoplePage() {
     const t = E.totals(state, today());
     if (!state.people.length) return top('People') + `<div class="card"><div class="empty">Add the people you buy for. Type several names at once.</div></div><button class="btn primary" data-act="addpeople">Add people</button>`;
-    const gr = E.groups(state);
+    const gr = E.groups(state).filter(g => g.members.length > 1);
     return top('People') + `<p class="sub">${state.people.length} people · ${t.gifts} gifts · ${t.toBuy} still to buy</p>
       <div class="plist">${t.people.map(x => `<button class="pcard" data-act="person" data-id="${x.p.id}">
         <div class="ph"><span class="av">${initials(x.p.name)}</span><span class="pn">${esc(x.p.name)}${x.p.group ? `<small>${esc(x.p.group)}</small>` : ''}</span><span class="ps ${x.step.k}">${esc(x.step.text)}</span></div>
@@ -355,11 +355,14 @@
     const groups = [...new Set(state.people.map(x => E.clean(x.group)).filter(Boolean))];
     openSheet(`<h3>${isNew ? 'Add a person' : esc(p.name)}</h3>
       <div class="twocol"><div class="field"><label for="pn">Name</label><input id="pn" value="${esc(p.name)}"></div><div class="field"><label for="pb">Budget</label><input id="pb" inputmode="decimal" value="${p.budget == null ? '' : p.budget}" placeholder="$ (optional)"></div></div>
-      <div class="field"><label for="pg">Group (to keep it even)</label><input id="pg" list="grps" value="${esc(p.group || '')}" placeholder="e.g. Kids"><datalist id="grps">${groups.map(g => `<option value="${esc(g)}">`).join('')}</datalist></div>
+      <div class="field"><label for="pg">Keep even with others? (optional)</label><input id="pg" value="${esc(p.group || '')}" placeholder="e.g. Kids" autocomplete="off">
+        ${groups.length ? `<div class="chips">${groups.map(g => `<button class="chip ${E.key(g) === E.key(p.group) ? 'on' : ''}" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>` : ''}
+        <p class="note">Give two or more people the same group, like "Kids", and the People page shows their spending and gift count side by side, so nobody gets less.</p></div>
       <div class="field"><label>Sizes</label><div class="twocol">${E.SIZES.map(k => `<input data-size="${k}" placeholder="${E.SIZE_NAME[k]}" aria-label="${E.SIZE_NAME[k]} size" value="${esc((p.sizes || {})[k] || '')}">`).join('')}</div></div>
       <div class="field"><label for="pl">Likes / notes</label><input id="pl" value="${esc(p.likes || '')}" placeholder="Horses, art, no candy"></div>
       ${!isNew ? '<button class="btn danger" data-del="1">Remove this person</button>' : ''}
       <div class="sticky"><button class="btn primary" id="ok">Save</button></div>`, sheet => {
+      sheet.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const on = !b.classList.contains('on'); sheet.querySelector('#pg').value = on ? b.dataset.g : ''; sheet.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('on', on && x === b)); });
       sheet.querySelector('#ok').onclick = async () => {
         const name = E.clean(sheet.querySelector('#pn').value); if (!name) return toast('Add a name');
         const sizes = {}; sheet.querySelectorAll('[data-size]').forEach(i => { if (E.clean(i.value)) sizes[i.dataset.size] = E.clean(i.value); });
@@ -374,24 +377,38 @@
     });
   }
   function addPeopleSheet() {
-    let mode = 'same';
+    let mode = 'each'; const each = {};   // typed amounts survive edits to the names
     openSheet(`<h3>Add people</h3><p class="sub">Type several names at once, one per line.</p>
       <textarea id="names" rows="5" placeholder="Emma&#10;Jack&#10;Grandma Rose"></textarea>
-      <div class="field"><label>Budgets</label><div class="seg" id="bm"><button class="on" data-m="same">Same each</button><button data-m="split">Split a total</button><button data-m="later">Later</button></div></div>
-      <div class="field" id="amtf"><input id="amt" inputmode="decimal" placeholder="$ each"></div><p class="note" id="bnote"></p>
+      <div class="field"><label>Budgets</label><div class="seg" id="bm"><button class="on" data-m="each">Each their own</button><button data-m="same">Same each</button><button data-m="split">Split a total</button><button data-m="later">Later</button></div></div>
+      <div id="perlist" class="perlist field"></div>
+      <div class="field hide" id="amtf"><input id="amt" inputmode="decimal" placeholder="$ each" aria-label="Budget"></div><p class="note" id="bnote"></p>
       <div class="sticky"><button class="btn primary" id="ok">Add</button></div>`, sheet => {
-      const names = () => sheet.querySelector('#names').value.split(/\r?\n/).map(E.clean).filter(Boolean);
-      const upd = () => { const n = names().length, a = parseMoney(sheet.querySelector('#amt').value);
-        sheet.querySelector('#amtf').classList.toggle('hide', mode === 'later'); sheet.querySelector('#amt').placeholder = mode === 'split' ? '$ total to split' : '$ each';
-        sheet.querySelector('#bnote').textContent = n && a != null && mode === 'split' ? `${E.splitEvenly(a, n).map(v => '$' + v).join(', ')}` : '';
+      const names = () => [...new Set(sheet.querySelector('#names').value.split(/\r?\n/).map(E.clean).filter(Boolean))];
+      const drawPer = () => {
+        const ns = names();
+        sheet.querySelector('#perlist').innerHTML = mode !== 'each' ? '' : ns.length
+          ? ns.map((n, i) => `<div class="perrow"><label for="pb${i}">${esc(n)}</label><input id="pb${i}" data-name="${esc(n)}" inputmode="decimal" placeholder="$ (optional)" value="${each[n] == null ? '' : esc(each[n])}"></div>`).join('')
+          : '<p class="note">Type the names above, then give each person their own budget (e.g. less for the kids, more for the big ones).</p>';
+      };
+      const upd = () => { const ns = names(), n = ns.length, a = parseMoney(sheet.querySelector('#amt').value);
+        sheet.querySelector('#amtf').classList.toggle('hide', mode === 'later' || mode === 'each'); sheet.querySelector('#amt').placeholder = mode === 'split' ? '$ total to split' : '$ each';
+        let note = '';
+        if (n && a != null && mode === 'split') note = E.splitEvenly(a, n).map(v => '$' + v).join(', ');
+        if (mode === 'each' && n) { const tot = ns.reduce((t, x) => t + (parseMoney(each[x] || '') || 0), 0); note = tot ? `Together: ${M(Math.round(tot * 100))}` : ''; }
+        sheet.querySelector('#bnote').textContent = note;
         sheet.querySelector('#ok').textContent = n ? `Add ${n} ${n === 1 ? 'person' : 'people'}` : 'Add'; };
-      sheet.querySelector('#bm').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; mode = b.dataset.m; sheet.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x === b)); upd(); });
-      sheet.addEventListener('input', upd); setTimeout(() => sheet.querySelector('#names').focus(), 60);
+      sheet.querySelector('#bm').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; mode = b.dataset.m; sheet.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x === b)); drawPer(); upd(); });
+      sheet.querySelector('#names').addEventListener('input', () => { drawPer(); upd(); });
+      sheet.querySelector('#perlist').addEventListener('input', e => { const i = e.target.closest('[data-name]'); if (i) { each[i.dataset.name] = i.value; upd(); } });
+      sheet.querySelector('#amt').addEventListener('input', upd);
+      setTimeout(() => sheet.querySelector('#names').focus(), 60);
       sheet.querySelector('#ok').onclick = async () => { const ns = names(); if (!ns.length) return toast('Type at least one name');
         const a = parseMoney(sheet.querySelector('#amt').value), split = mode === 'split' && a != null ? E.splitEvenly(a, ns.length) : null;
-        const add = ns.map((name, i) => ({ id: uid(), name, budget: mode === 'later' || a == null ? null : split ? split[i] : a, group: '', sizes: {}, likes: '' }));
+        const budgetOf = (name, i) => mode === 'each' ? parseMoney(each[name] || '') : mode === 'later' || a == null ? null : split ? split[i] : a;
+        const add = ns.map((name, i) => ({ id: uid(), name, budget: budgetOf(name, i), group: '', sizes: {}, likes: '' }));
         closeSheet(); await commit({ ...state, people: [...state.people, ...add] }, `Added ${ns.length} ${ns.length === 1 ? 'person' : 'people'}`); };
-      upd();
+      drawPer(); upd();
     });
   }
   function costSheet(c) {
@@ -416,7 +433,8 @@
         <div class="field"><label for="xd">Christmas</label><input id="xd" type="date" value="${E.xmasOf(state, today())}"></div></div>
       <div class="field"><label for="ob">Order online gifts by</label><input id="ob" type="date" value="${E.orderByOf(state, today())}"><p class="note">Home reminds you a week before. Check your shops' own last-order dates.</p></div>
       <div class="field"><label>Look</label><div class="looks">${skins.map(k => `<button class="look ${k === cur ? 'on' : ''}" data-look="${k}"><span class="sw3">${(LOOKS[k] || { dots: [] }).dots.map(c => `<i style="background:${c}"></i>`).join('')}</span><b>${(LOOKS[k] || { name: k }).name}</b><small>${(LOOKS[k] || { sub: '' }).sub}</small></button>`).join('')}</div></div>
-      <div class="field"><label>Light or dark</label><div class="seg">${[['auto', 'Phone'], ['light', 'Light'], ['dark', 'Dark']].map(([k, l]) => `<button class="${(st.theme || 'auto') === k ? 'on' : ''}" data-th="${k}">${l}</button>`).join('')}</div></div>
+      <div class="field"><label>Light or dark</label><div class="seg">${[['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(([k, l]) => `<button class="${(st.theme || 'auto') === k ? 'on' : ''}" data-th="${k}">${l}</button>`).join('')}</div>
+        <p class="note" id="thnote">${themeNote()}</p></div>
       <h2>Your data</h2><p class="note">Everything stays on this phone. Save a backup now and then.</p>
       <div class="twobtn"><button class="btn" data-x="backup">Save backup</button><button class="btn" data-x="restore">Restore</button></div>
       <button class="btn" data-x="csv">Export for Excel / Sheets</button><button class="btn" data-x="share">Share the list as text</button>
@@ -429,7 +447,7 @@
         await S.save(state); closeSheet(); render(); };
       sheet.addEventListener('click', async e => {
         const lk = e.target.closest('[data-look]'); if (lk) { state.settings.skin = lk.dataset.look; await S.save(state); applyTheme(); sheet.querySelectorAll('[data-look]').forEach(x => x.classList.toggle('on', x === lk)); return render(); }
-        const th = e.target.closest('[data-th]'); if (th) { state.settings.theme = th.dataset.th; await S.save(state); applyTheme(); sheet.querySelectorAll('[data-th]').forEach(x => x.classList.toggle('on', x === th)); return render(); }
+        const th = e.target.closest('[data-th]'); if (th) { state.settings.theme = th.dataset.th; await S.save(state); applyTheme(); sheet.querySelectorAll('[data-th]').forEach(x => x.classList.toggle('on', x === th)); sheet.querySelector('#thnote').textContent = themeNote(); return render(); }
         const b = e.target.closest('[data-x]'); if (!b) return;
         const x = b.dataset.x;
         if (x === 'backup') return S.download(S.backupBlob(state), `gift-tracker-backup-${today()}.json`);
@@ -442,6 +460,10 @@
       sheet.querySelector('#file').onchange = async e => { const f = e.target.files[0]; if (!f) return;
         try { const s = S.parseBackup(await f.text()); closeSheet(); await commit(upgrade(s), 'Backup restored'); } catch (err) { toast('That file is not a Gift Tracker backup'); } };
     });
+  }
+  function themeNote() {
+    const t = state.settings.theme || 'auto', dark = matchMedia('(prefers-color-scheme: dark)').matches;
+    return t === 'auto' ? `Follows your phone: dark at night if your phone switches. Your phone is ${dark ? 'dark' : 'light'} right now.` : `Always ${t}, whatever your phone is set to.`;
   }
   async function loadDemo() { await commit(upgrade(window.GT_DEMO(today(), E)), 'Example family loaded'); }
 

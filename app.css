@@ -145,3 +145,9 @@ button.row .main > span{display:block}
 /* Undo in the toast: the shell colours it with --glow1, which this app's looks leave transparent; and make it a real tap target */
 .toast{display:flex;align-items:center;gap:4px;padding-top:4px;padding-bottom:4px}
 .toast button{color:var(--bg1);text-decoration:underline;text-underline-offset:3px;font-weight:800;min-height:44px;padding:0 4px 0 12px}
+/* Add people: a budget for each person */
+.perlist{display:grid;gap:8px;margin:4px 0 6px}
+.perrow{display:grid;grid-template-columns:1fr 130px;align-items:center;gap:10px}
+.perrow label{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bm button{font-size:13px;padding:9px 4px}
+.pmeta .link{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 10px}
