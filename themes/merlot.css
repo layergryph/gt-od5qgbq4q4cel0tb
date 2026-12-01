@@ -1,0 +1,33 @@
+/* Look "Mulled Merlot" (default): an heirloom ledger by the fire. The product's own Merlot & Evergreen gallery, pushed so it
+ * doesn't read as the Budget Planner: evergreen offset shadow, sage summary cards, antique-gold "wrapped", serif figures,
+ * ruled ledger lines. Palette research: _research\Christmas gift tracker palettes 2026-11-30.md (#1).
+ * Shadows: ink outline + ONE evergreen offset (owner rule: max 2 layers). */
+:root{--bg1:#F6F1E5;--bg2:#EFE7D4;--dot:#E6DCC6;--card:#FFFCF5;--card2:#E2EBE1;--line:#D9CDB6;--ink:#1E1A17;--sub:#5E564F;--mute:#6B6259;
+  --accent:#7B1E2E;--accent-ink:#FFFCF5;--gold:#6E5416;--soft:#F1EAD9;--good:#1F5A40;--good-bg:#DCEBE0;--warn:#7A4E00;--warn-bg:#F7EACB;--bad:#A8380F;--bad-bg:#F8E0D6;
+  --s-idea:#8A8076;--s-ordered:#6B4E8A;--s-here:#2E7D7A;--s-wrapped:#C9A24A;--s-given:#1E1A17;
+  --edge:1.5px solid #1E1A17;--sh:4px 4px 0 #1F5A40;--sh-sm:2px 2px 0 #1F5A40;--serif:ui-serif,"New York",Georgia,"Times New Roman",serif;
+  --glow1:transparent;--glow2:transparent;--glow3:transparent;--shadow:var(--sh);--shadow-lg:var(--sh);color-scheme:light}
+:root[data-theme="dark"]{--bg1:#16110F;--bg2:#1C1613;--dot:#2A211D;--card:#231B19;--card2:#1D2A22;--line:#3E3430;--ink:#F3EADB;--sub:#C9BDAD;--mute:#B5A999;
+  --accent:#E58A97;--accent-ink:#16110F;--gold:#E2C068;--soft:#2D2421;--good:#72C79E;--good-bg:#1B2E24;--warn:#F1C46B;--warn-bg:#33281A;--bad:#F2905F;--bad-bg:#3A2219;
+  --s-idea:#B5A999;--s-ordered:#A98BD0;--s-here:#5FB8B2;--s-wrapped:#E2C068;--s-given:#F3EADB;
+  --edge:1.5px solid #8C7F73;--sh:4px 4px 0 #0B2A1E;--sh-sm:2px 2px 0 #0B2A1E;color-scheme:dark}
+.bgfx{display:none}
+h1,.hero .big,.j b,.amt,.ev,.price,.sizes b,.mline span:last-child{font-family:var(--serif)}
+h1{font-size:30px;font-weight:700}
+h2{color:var(--accent);letter-spacing:.14em;border-bottom:1px solid var(--line);padding-bottom:6px}
+.card,.hero,.pc,.pcard,.btn,.iconbtn,.look,.search{border:var(--edge);border-radius:12px}
+.card,.hero,.pcard{box-shadow:var(--sh)} .pc,.btn,.iconbtn{box-shadow:var(--sh-sm)}
+.hero{background:var(--card2)}
+.hero > .k{font-family:var(--serif);font-style:italic;text-transform:none;letter-spacing:0;font-size:17px;color:var(--accent);font-weight:700}
+.hero .big{font-weight:700;font-size:52px}
+.j{background:var(--card);border:1px solid var(--line);border-radius:8px}
+.nxlist .nx,.gift,.sline{border-bottom:1px dashed var(--line)}
+.go{border:var(--edge);border-radius:8px}
+.btn.primary,:root[data-theme="dark"] .btn.primary{background:var(--accent);color:var(--accent-ink)}
+.av{background:var(--good);color:#FFFCF5;font-family:var(--serif)} :root[data-theme="dark"] .av{color:#16110F}
+.chip.on,:root[data-theme="dark"] .chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.seg{border:var(--edge);background:var(--card);border-radius:12px} .seg button.on{background:var(--accent);color:var(--accent-ink);box-shadow:none}
+.fab,:root[data-theme="dark"] .fab{background:var(--accent);color:var(--accent-ink);border:var(--edge);border-radius:16px;box-shadow:3px 3px 0 var(--good)}
+nav{border-top:var(--edge);background:var(--card)} nav button.tab.on{color:var(--accent)}
+.sh{background:var(--card2)}
+.btn:active,.pc:active,.go:active,.fab:active{transform:translate(2px,2px);box-shadow:none}

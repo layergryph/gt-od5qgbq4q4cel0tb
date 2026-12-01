@@ -1,0 +1,40 @@
+/* Look "Midnight Gold": Christmas Eve after the kids are asleep. Coolors "Golden Twilight" (24.5K saves) + Pinterest Cool Blue.
+ * Different in kind: dark-first night sky with a field of tiny stars, gold fairy-light glow on the countdown and the
+ * "given" stage, glassy cards. Light mode = frost. Web-only effects a spreadsheet can't do. Palette research #9.
+ * Shadows: one layer (a soft glow in dark, a gold offset in light). */
+:root{--bg1:#EEF5FB;--bg2:#E3EEF8;--dot:#C9DAEB;--card:#FFFFFF;--card2:#F6FAFE;--line:#D5E2EE;--ink:#001D3D;--sub:#4A5A70;--mute:#55657B;
+  --accent:#003566;--accent-ink:#FFFFFF;--gold:#8A6800;--soft:#E8F0F8;--good:#1E6B4E;--good-bg:#DDF1E8;--warn:#7A5600;--warn-bg:#FFF3C9;--bad:#B42318;--bad-bg:#FCE4E1;
+  --s-idea:#9FB0C8;--s-ordered:#C08A2E;--s-here:#7A6AD0;--s-wrapped:#D96A9A;--s-given:#B58A00;
+  --sh:4px 4px 0 #FFC300;--sh-sm:2px 2px 0 #FFC300;--glowc:transparent;
+  --glow1:#FFE58A;--glow2:#D7EFFF;--glow3:#FFF3C9;--shadow:var(--sh);--shadow-lg:var(--sh);color-scheme:light}
+:root[data-theme="dark"]{--bg1:#000814;--bg2:#001024;--dot:#2A4A75;--card:#0B1A30;--card2:#0E2240;--line:#1E3352;--ink:#EAF2FF;--sub:#B4C3D8;--mute:#9FB0C8;
+  --accent:#FFC300;--accent-ink:#001D3D;--gold:#FFD60A;--soft:#12233D;--good:#5FD3A0;--good-bg:#0E2A24;--warn:#FFD60A;--warn-bg:#2A2410;--bad:#FF7A6B;--bad-bg:#33161A;
+  --s-idea:#5A6F8C;--s-ordered:#E0A84A;--s-here:#9A8CF0;--s-wrapped:#F08DB8;--s-given:#FFC300;
+  --sh:0 0 0 1px #1E3352;--sh-sm:0 0 0 1px #1E3352;--glowc:rgba(255,195,0,.35);
+  --glow1:#3A2E00;--glow2:#002A55;--glow3:#3A2E00;color-scheme:dark}
+.bgfx{opacity:.9;height:420px}
+:root[data-theme="dark"] .bgfx::after{background-image:radial-gradient(#FFE58A 1px,transparent 1.2px),radial-gradient(#9FB0C8 .8px,transparent 1px);background-size:37px 41px,23px 29px;background-position:0 0,11px 7px;opacity:.55}
+body{font-family:"SF Pro Rounded",ui-rounded,"Segoe UI",var(--font)}
+h1{font-size:30px;font-weight:800;letter-spacing:-.02em}
+h2{color:var(--gold)}
+.card,.pcard,.pc,.btn,.iconbtn,.look,.search,.hero{border-radius:20px;border:0}
+:root[data-theme="dark"] .card,:root[data-theme="dark"] .pcard,:root[data-theme="dark"] .pc,:root[data-theme="dark"] .btn,:root[data-theme="dark"] .iconbtn,:root[data-theme="dark"] .hero{background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.hero .big{font-weight:800;font-size:56px;color:var(--gold)}
+:root[data-theme="dark"] .hero .big{text-shadow:0 0 18px var(--glowc)}
+:root[data-theme="dark"] .hero{box-shadow:0 0 0 1px #2A4A75,0 0 40px -10px var(--glowc)}
+.hero .prog i{background:var(--gold)}
+:root[data-theme="dark"] .hero .prog i{box-shadow:0 0 10px var(--gold)}
+.j{border-radius:14px}
+:root[data-theme="dark"] .j-given b{color:var(--gold);text-shadow:0 0 10px var(--glowc)}
+.go{border-radius:999px}
+:root[data-theme="dark"] .go{box-shadow:0 0 12px -2px var(--glowc)}
+.av{background:var(--accent);color:var(--accent-ink)}
+.btn.primary,:root[data-theme="dark"] .btn.primary{background:var(--accent);color:var(--accent-ink)}
+.chip.on,:root[data-theme="dark"] .chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
+.fab,:root[data-theme="dark"] .fab{background:var(--gold);color:#001D3D;border-radius:50%;box-shadow:0 0 22px -2px var(--glowc)}
+:root:not([data-theme="dark"]) .fab{background:#FFC300}
+nav{border-top:1px solid var(--line)} nav button.tab.on{color:var(--accent)}
+:root[data-theme="dark"] nav button.tab.on{color:var(--gold)}
+.st i,.dots i{border:0;border-radius:50%} .st-idea i,.d-idea{box-shadow:inset 0 0 0 2px var(--s-idea)}
+:root[data-theme="dark"] .st-given i,:root[data-theme="dark"] .d-given{box-shadow:0 0 8px var(--gold)}

@@ -1,0 +1,39 @@
+/* Look "Plum & Jade": a modern heirloom from the Pinterest Palette 2026 (Plum Noir, Jade, Cool Blue, Persimmon) on Pantone's
+ * Cloud Dancer. Different in kind from Merlot: no outlines, soft blocks of colour, the countdown as a solid plum gift tag
+ * with a punched hole, persimmon "ornament" buttons, jade offset shadows (one layer). Palette research #8. */
+:root{--bg1:#F0EEE9;--bg2:#E8E5DE;--dot:#E0DCD3;--card:#FFFFFF;--card2:#EEF1EA;--line:#E2DDD6;--ink:#351E28;--sub:#5F5258;--mute:#6E6267;
+  --accent:#B8401F;--accent-ink:#FFFFFF;--gold:#8E4E86;--soft:#F3F0EB;--good:#4F6B45;--good-bg:#E6ECE0;--warn:#7A4E00;--warn-bg:#F8ECCF;--bad:#A3243B;--bad-bg:#F7E1E5;
+  --s-idea:#D9D3CC;--s-ordered:#D9A441;--s-here:#AEB8A0;--s-wrapped:#8E4E86;--s-given:#351E28;
+  --sh:5px 5px 0 #AEB8A0;--sh-sm:3px 3px 0 #AEB8A0;--plum:#351E28;--cream:#F0EEE9;
+  --glow1:transparent;--glow2:transparent;--glow3:transparent;--shadow:var(--sh);--shadow-lg:var(--sh);color-scheme:light}
+:root[data-theme="dark"]{--bg1:#1A1015;--bg2:#21151B;--dot:#2B1D24;--card:#261A20;--card2:#22261E;--line:#3A2B32;--ink:#F0EEE9;--sub:#CFC3C8;--mute:#B8AAB0;
+  --accent:#FF7A55;--accent-ink:#1A1015;--gold:#D9A4D0;--soft:#30222A;--good:#AEB8A0;--good-bg:#262C22;--warn:#F2C46B;--warn-bg:#352A1A;--bad:#FF8FA3;--bad-bg:#3B1E26;
+  --s-idea:#6E6267;--s-ordered:#D9A441;--s-here:#AEB8A0;--s-wrapped:#C98BC0;--s-given:#F0EEE9;
+  --sh:5px 5px 0 #3A4433;--sh-sm:3px 3px 0 #3A4433;--plum:#0F080B;--cream:#F0EEE9;color-scheme:dark}
+.bgfx{display:none}
+body{font-family:"Avenir Next","Segoe UI",Roboto,var(--font)}
+h1{font-size:30px;font-weight:800;letter-spacing:-.03em}
+h2{color:var(--ink);letter-spacing:.1em}
+.card,.pcard,.pc,.btn,.iconbtn,.look,.search{border-radius:22px;border:0}
+.iconbtn{border-radius:50%}
+.hero{border-radius:26px;background:var(--plum);color:var(--cream);box-shadow:var(--sh)}
+.hero .k,.hero .line,.hero .big small{color:#D8CBD1} .hero .line b{color:var(--cream)}
+.hero::before{content:"";position:absolute;right:18px;top:18px;width:16px;height:16px;border-radius:50%;background:var(--bg1);box-shadow:inset 0 0 0 3px #AEB8A0}
+.hero .big{font-weight:800;font-size:54px;color:var(--cream)}
+.hero .bad{color:#FF8FA3!important}
+.hero .prog{background:rgba(240,238,233,.18)} .hero .prog i{background:#FF5C34}
+.j{background:rgba(240,238,233,.1);color:#D8CBD1;border-radius:14px} .j b{color:var(--cream)}
+.hero .note{color:#D8CBD1}
+.welcome .steps button{background:rgba(240,238,233,.1);color:var(--cream)} .welcome .btn{background:var(--cream);color:var(--plum)}
+.go{border-radius:999px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)}
+.av{background:#AEB8A0;color:#351E28}
+.btn.primary,:root[data-theme="dark"] .btn.primary{background:var(--accent);color:var(--accent-ink)}
+.chip{border:0;background:var(--soft)} .chip.on,:root[data-theme="dark"] .chip.on{background:var(--ink);color:var(--bg1)}
+.seg{border-radius:999px} .seg button{border-radius:999px} .seg button.on{background:var(--ink);color:var(--bg1);box-shadow:none}
+.fab,:root[data-theme="dark"] .fab{background:#FF5C34;color:#351E28;border-radius:50%;box-shadow:var(--sh-sm)}
+nav{background:var(--card);border-top:0;box-shadow:0 -1px 0 var(--line)} nav button.tab.on{color:var(--accent)}
+.st i,.dots i{border:0;border-radius:50%} .st-idea i,.d-idea{box-shadow:inset 0 0 0 2px var(--s-given)}
+.sh{background:var(--card2)}
+.pv{border-radius:16px}
+.hero.count .big small,.hero.money .big small{color:#D8CBD1}
+.hero .j-given{box-shadow:inset 0 -4px 0 #F0EEE9}
