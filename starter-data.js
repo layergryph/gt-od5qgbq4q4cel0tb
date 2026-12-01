@@ -5,10 +5,16 @@
   root.GT_DEMO = function (today, E) {
     const d = n => E.addDays(today, n);
     const people = [
-      { id: 'emma', name: 'Emma', budget: 150, group: 'Kids', sizes: { tops: 'Kids 8', shoes: 'Youth 2' }, likes: 'Horses, Lego Friends, art' },
-      { id: 'jack', name: 'Jack', budget: 150, group: 'Kids', sizes: { tops: 'Kids 6', shoes: 'Kids 12' }, likes: 'Dinosaurs, Hot Wheels' },
-      { id: 'sam', name: 'Sam', budget: 120, group: '', sizes: { tops: 'M', bottoms: '32x30', shoes: '10' }, likes: 'Coffee, hiking, vinyl' },
-      { id: 'rose', name: 'Grandma Rose', budget: 60, group: 'Grandparents', sizes: { tops: 'L' }, likes: 'Gardening, puzzles' },
+      { id: 'emma', name: 'Emma', budget: 150, group: 'Kids', sizes: { tops: 'Kids 8', shoes: 'Youth 2' }, likes: 'Horses, Lego Friends, art',
+        facts: { color: 'Purple', animal: 'Horses', show: 'Bluey' }, dislikes: ['Slime'],
+        notes: [{ id: 'n1', date: d(-3), text: 'Emma says her favorite color is purple now and she loves horses. No more slime!', did: ['Favourite colour → Purple', 'Likes: Horses', 'Not: Slime'] }] },
+      { id: 'jack', name: 'Jack', budget: 150, group: 'Kids', sizes: { tops: 'Kids 6', shoes: 'Kids 12' }, likes: 'Dinosaurs, Hot Wheels',
+        facts: { color: 'Green', dinosaur: 'T-rex' },
+        notes: [{ id: 'n2', date: d(-6), text: "Jack's favorite dinosaur is the T-rex, he wears size 6 in tops", did: ['Favourite dinosaur → T-rex', 'Tops size → 6'] }] },
+      { id: 'sam', name: 'Sam', budget: 120, group: '', sizes: { tops: 'M', bottoms: '32x30', shoes: '10' }, likes: 'Coffee, hiking, vinyl',
+        facts: { band: 'Fleetwood Mac', drink: 'Pour-over coffee' },
+        notes: [{ id: 'n3', date: d(-1), text: 'Sam mentioned his favorite band is Fleetwood Mac', did: ['Favourite band → Fleetwood Mac'] }] },
+      { id: 'rose', name: 'Grandma Rose', budget: 60, group: 'Grandparents', sizes: { tops: 'L' }, likes: 'Gardening, puzzles', facts: { flower: 'Hydrangeas' } },
       { id: 'joe', name: 'Grandpa Joe', budget: 60, group: 'Grandparents', sizes: { tops: 'XL' }, likes: 'Fishing, history books' },
       { id: 'lisa', name: 'Aunt Lisa', budget: 40, group: '', sizes: {}, likes: 'Candles, tea' },
       { id: 'patel', name: 'Mrs. Patel', budget: 25, group: '', sizes: {}, likes: "Emma's teacher" },
@@ -36,7 +42,7 @@
       settings: { total: 900, xmas: `${today.slice(0, 4)}-12-25`, theme: 'auto', onboarded: true, demo: true },
       people, gifts,
       costs: [
-        { id: 'c1', name: 'Christmas dinner', budget: 150, spent: null },
+        { id: 'c1', name: 'Christmas dinner', budget: 150, spent: null, group: 'Grandparents' },
         { id: 'c2', name: 'Wrapping & cards', budget: 40, spent: 18.5 },
         { id: 'c3', name: 'Stocking stuffers', budget: 60, spent: 22 },
       ],

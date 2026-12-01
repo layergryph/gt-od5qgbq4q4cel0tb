@@ -1,8 +1,10 @@
 /* LayerGryph Christmas Gift Tracker: the app (screens, sheets, actions). Maths in engine.js (tested), storage in store.js,
- * shell in lib/. Structure A (approved v1): Home · People · ＋ · Shop · Money. */
+ * shell in lib/. Structure A (approved v1): Home · People · ＋ · Shop · Money.
+ * Draft B (owner idea 2026-12-01, app-b.js) reuses every sheet and action here and swaps in its own screens + side rail:
+ * when window.GTB exists, render() hands the page to GTB.render(view). Same data, same database. */
 (function () {
   'use strict';
-  const APP_BUILD = '4';
+  const APP_BUILD = '6';
   const E = window.GTEngine, S = window.GTStore, LG = window.LG;
   const $ = s => document.querySelector(s), app = $('#app');
   const esc = LG.esc, uid = LG.uid, toast = LG.toast, openSheet = LG.openSheet, closeSheet = LG.closeSheet;
@@ -93,6 +95,7 @@
   function render() {
     applyTheme();
     document.querySelectorAll('nav .tab').forEach(b => b.classList.toggle('on', b.dataset.tab === (view.tab === 'person' ? 'people' : view.tab)));
+    if (window.GTB) { app.innerHTML = window.GTB.render(view); app.querySelectorAll('button').forEach(LG.pressable); return; }
     const html = view.tab === 'person' && P(view.pid) ? personPage(P(view.pid))
       : view.tab === 'people' ? peoplePage() : view.tab === 'shop' ? shopPage() : view.tab === 'money' ? moneyPage() : homePage();
     app.innerHTML = html;
@@ -435,6 +438,8 @@
       <div class="field"><label>Look</label><div class="looks">${skins.map(k => `<button class="look ${k === cur ? 'on' : ''}" data-look="${k}"><span class="sw3">${(LOOKS[k] || { dots: [] }).dots.map(c => `<i style="background:${c}"></i>`).join('')}</span><b>${(LOOKS[k] || { name: k }).name}</b><small>${(LOOKS[k] || { sub: '' }).sub}</small></button>`).join('')}</div></div>
       <div class="field"><label>Light or dark</label><div class="seg">${[['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(([k, l]) => `<button class="${(st.theme || 'auto') === k ? 'on' : ''}" data-th="${k}">${l}</button>`).join('')}</div>
         <p class="note" id="thnote">${themeNote()}</p></div>
+      <div class="field"><label>Layout</label><div class="seg">${[['a', 'Classic'], ['b', 'People-first']].map(([k, l]) => `<button class="${(window.GT_UI || 'a') === k ? 'on' : ''}" data-ui="${k}">${l}</button>`).join('')}</div>
+        <p class="note">Same gifts and money either way. Switch any time.</p></div>
       <h2>Your data</h2><p class="note">Everything stays on this phone. Save a backup now and then.</p>
       <div class="twobtn"><button class="btn" data-x="backup">Save backup</button><button class="btn" data-x="restore">Restore</button></div>
       <button class="btn" data-x="csv">Export for Excel / Sheets</button><button class="btn" data-x="share">Share the list as text</button>
@@ -448,6 +453,7 @@
       sheet.addEventListener('click', async e => {
         const lk = e.target.closest('[data-look]'); if (lk) { state.settings.skin = lk.dataset.look; await S.save(state); applyTheme(); sheet.querySelectorAll('[data-look]').forEach(x => x.classList.toggle('on', x === lk)); return render(); }
         const th = e.target.closest('[data-th]'); if (th) { state.settings.theme = th.dataset.th; await S.save(state); applyTheme(); sheet.querySelectorAll('[data-th]').forEach(x => x.classList.toggle('on', x === th)); sheet.querySelector('#thnote').textContent = themeNote(); return render(); }
+        const ui = e.target.closest('[data-ui]'); if (ui) { try { localStorage.setItem('gt-ui', ui.dataset.ui); } catch (err) {} const u = new URL(location.href); u.searchParams.delete('ui'); u.searchParams.delete('sheet'); location.replace(u.pathname + u.search); return; }
         const b = e.target.closest('[data-x]'); if (!b) return;
         const x = b.dataset.x;
         if (x === 'backup') return S.download(S.backupBlob(state), `gift-tracker-backup-${today()}.json`);
@@ -486,7 +492,7 @@
     if (k === 'wrap') return wrapSheet();
   }
   document.addEventListener('click', async ev => {
-    const el = ev.target.closest('[data-act],[data-tab]'); if (!el || $('#layer').contains(el)) return;
+    const el = ev.target.closest('[data-act],[data-tab]'); if (!el || $('#layer').contains(el) || el.closest('[data-b]')) return;
     const act = el.dataset.act || 'tab';
     if (act === 'tab') return go({ tab: el.dataset.tab });
     if (act === 'back') return go({ tab: 'people' });
@@ -508,13 +514,18 @@
   });
   $('#fab').addEventListener('click', () => state.people.length ? giftSheet(null, view.tab === 'person' ? view.pid : null) : addPeopleSheet());
 
+  // ---------- for draft B (app-b.js) ----------
+  window.GTApp = { get state() { return state; }, get view() { return view; }, today, P, G, who, commit, setGift, go, render, advance, nxAction, upgrade,
+    giftSheet, buySheet, arriveSheet, wrapSheet, wishSheet, searchSheet, personSheet, addPeopleSheet, costSheet, allNextSheet, settingsSheet,
+    stage, nextLabel, giftMeta, moneyBar, initials, ic, M, D, relDay, parseMoney, shopSeg: { get: () => shopSeg, set: v => { shopSeg = v; } }, loadDemo };
+
   // ---------- start ----------
   (async function start() {
     if (!LG.buildCheck(APP_BUILD)) return;
     try { state = await S.load(); } catch (e) { state = null; }
     state = upgrade(state || S.blank());
     if (location.hash === '#demo' || qp.get('demo') === '1') { state = upgrade(window.GT_DEMO(today(), E)); await S.save(state); }
-    const t = qp.get('tab'); if (t) view = { tab: t, pid: qp.get('pid') };
+    const t = qp.get('tab'); if (t) view = { tab: t, pid: qp.get('pid'), g: qp.get('g') };
     if (qp.get('seg')) shopSeg = qp.get('seg');
     render();
     const sh = qp.get('sheet'), gid = qp.get('gift');
@@ -525,6 +536,7 @@
     else if (sh === 'wish') wishSheet(qp.get('pid') || state.people[0].id);
     else if (sh === 'search') { searchSheet(); const q = qp.get('q'); if (q) setTimeout(() => { const i = document.querySelector('#q'); i.value = q; i.dispatchEvent(new Event('input')); }, 80); }
     else if (sh === 'settings') settingsSheet();
+    else if (window.GTB && window.GTB.sheet) window.GTB.sheet(sh);
     else if (sh === 'people') addPeopleSheet();
     LG.registerSW();
   })();
