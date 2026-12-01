@@ -4,7 +4,7 @@
  * when window.GTB exists, render() hands the page to GTB.render(view). Same data, same database. */
 (function () {
   'use strict';
-  const APP_BUILD = '6';
+  const APP_BUILD = '7';
   const E = window.GTEngine, S = window.GTStore, LG = window.LG;
   const $ = s => document.querySelector(s), app = $('#app');
   const esc = LG.esc, uid = LG.uid, toast = LG.toast, openSheet = LG.openSheet, closeSheet = LG.closeSheet;
@@ -33,9 +33,10 @@
   };
   const ic = (n, w) => `<svg viewBox="0 0 24 24" width="${w || 22}" height="${w || 22}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
   const LOOKS = {
-    merlot: { name: 'Mulled Merlot', sub: 'Heirloom ledger by the fire', dots: ['#F6F1E5', '#7B1E2E', '#1F5A40'] },
-    plum: { name: 'Plum & Jade', sub: 'Pinterest 2026 palette', dots: ['#F0EEE9', '#351E28', '#FF5C34'] },
-    midnight: { name: 'Midnight Gold', sub: 'Christmas Eve, fairy lights', dots: ['#000814', '#FFC300', '#EEF5FB'] },
+    merlot: { name: 'Mulled Merlot', sub: 'Merlot, evergreen and gold by the fire', dots: ['#7B1E2E', '#173F2D', '#B08A30'] },
+    peppermint: { name: 'Peppermint Fir', sub: 'Candy-cane red and deep fir on mint snow', dots: ['#B80D2A', '#0B4A2A', '#E3F1E8'] },
+    snowfall: { name: 'Snowy Evening', sub: 'Sleigh red, slate sky and gingerbread', dots: ['#B0281A', '#1C2235', '#F2D0A4'] },
+    midnight: { name: 'Christmas Eve', sub: 'Midnight blue and gold fairy lights', dots: ['#001D3D', '#FFC300', '#EEF5FB'] },
   };
 
   let state = null, view = { tab: 'home', pid: null }, shopSeg = 'all';
@@ -438,7 +439,7 @@
       <div class="field"><label>Look</label><div class="looks">${skins.map(k => `<button class="look ${k === cur ? 'on' : ''}" data-look="${k}"><span class="sw3">${(LOOKS[k] || { dots: [] }).dots.map(c => `<i style="background:${c}"></i>`).join('')}</span><b>${(LOOKS[k] || { name: k }).name}</b><small>${(LOOKS[k] || { sub: '' }).sub}</small></button>`).join('')}</div></div>
       <div class="field"><label>Light or dark</label><div class="seg">${[['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(([k, l]) => `<button class="${(st.theme || 'auto') === k ? 'on' : ''}" data-th="${k}">${l}</button>`).join('')}</div>
         <p class="note" id="thnote">${themeNote()}</p></div>
-      <div class="field"><label>Layout</label><div class="seg">${[['a', 'Classic'], ['b', 'People-first']].map(([k, l]) => `<button class="${(window.GT_UI || 'a') === k ? 'on' : ''}" data-ui="${k}">${l}</button>`).join('')}</div>
+      <div class="field"><label>Layout</label><div class="seg">${[['b', 'People-first'], ['a', 'Classic']].map(([k, l]) => `<button class="${(window.GT_UI || 'b') === k ? 'on' : ''}" data-ui="${k}">${l}</button>`).join('')}</div>
         <p class="note">Same gifts and money either way. Switch any time.</p></div>
       <h2>Your data</h2><p class="note">Everything stays on this phone. Save a backup now and then.</p>
       <div class="twobtn"><button class="btn" data-x="backup">Save backup</button><button class="btn" data-x="restore">Restore</button></div>

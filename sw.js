@@ -3,9 +3,9 @@
 // index.html can't pair with a newer script). Offline: serve the saved copy.
 // Every LayerGryph app shares one origin (layergryph.github.io), so caches are named per app AND per site folder, and an
 // update only deletes this app's own older caches (never another app's: that would break the other app offline).
-const NAME = 'gift-tracker-v6', PREFIX = 'lg|' + self.registration.scope + '|', CACHE = PREFIX + NAME;
+const NAME = 'gift-tracker-v7', PREFIX = 'lg|' + self.registration.scope + '|', CACHE = PREFIX + NAME;
 const LEGACY = NAME.replace(/-v[^-]+$/, '-v');   // caches from before 2026-11-29 were just "<id>-v<build>"
-const FILES = ["./","index.html","app.css","engine.js","store.js","starter-data.js","profile.js","app-b.js","b.css","app.js","manifest.webmanifest","logo-160.png","logo-400.png","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","lib/lg-base.css","lib/lg-shell.js","lib/lg-store.js","themes/merlot.css","themes/plum.css","themes/midnight.css"];
+const FILES = ["./","index.html","app.css","engine.js","store.js","starter-data.js","profile.js","app-b.js","b.css","app.js","manifest.webmanifest","logo-160.png","logo-400.png","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","lib/lg-base.css","lib/lg-shell.js","lib/lg-store.js","themes/merlot.css","themes/peppermint.css","themes/snowfall.css","themes/midnight.css"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'no-cache' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && (k.startsWith(PREFIX) || k.startsWith(LEGACY))).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

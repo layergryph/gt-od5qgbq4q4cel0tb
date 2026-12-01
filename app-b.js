@@ -22,11 +22,11 @@
   };
   const bi = (n, w) => `<svg viewBox="0 0 24 24" width="${w || 20}" height="${w || 20}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${B_ICON[n]}</svg>`;
   const initials = n => A().initials(n);
-  const HUES = [350, 150, 25, 205, 280, 95, 320, 185];
-  const hue = id => HUES[[...String(id)].reduce((t, c) => t + c.charCodeAt(0), 0) % HUES.length];
+  // each person/group gets one of the look's 4 Christmas colours (--x1..--x4)
+  const hue = id => 'var(--x' + (1 + [...String(id)].reduce((t, c) => t + c.charCodeAt(0), 0) % 4) + ')';
   const avatar = (p, size) => p.photo
     ? `<img class="b-av" src="${p.photo}" alt="" width="${size}" height="${size}" style="width:${size}px;height:${size}px">`
-    : `<span class="b-av" style="--h:${hue(p.id)};width:${size}px;height:${size}px;font-size:${Math.round(size * .38)}px" aria-hidden="true">${initials(p.name)}</span>`;
+    : `<span class="b-av" style="--c:${hue(p.id)};width:${size}px;height:${size}px;font-size:${Math.round(size * .38)}px" aria-hidden="true">${initials(p.name)}</span>`;
   const bar = (part, whole, cls) => `<span class="b-bar ${cls || ''}" aria-hidden="true"><i style="width:${whole > 0 ? Math.max(0, Math.min(100, Math.round(part / whole * 100))) : 0}%"></i></span>`;
   const check = (done, label) => `<span class="b-check ${done ? 'on' : ''}" role="img" aria-label="${done ? 'Done' : 'Not done'}${label ? ': ' + esc(label) : ''}">${done ? bi('check', 14) : ''}</span>`;
   const swatch = v => { try { return CSS.supports('color', E.clean(v).toLowerCase().replace(/\s+/g, '')) ? `<i class="b-sw" style="background:${esc(E.clean(v).toLowerCase().replace(/\s+/g, ''))}"></i>` : ''; } catch (e) { return ''; } };
@@ -41,7 +41,7 @@
     return `<nav class="b-rail" aria-label="Main">
       <img class="b-mark" src="logo-160.png" alt="LayerGryph" width="34" height="34">
       ${item('home', 'Home', 'home')}${item('people', 'People', 'people')}${item('shop', 'Shop', 'shop')}${item('money', 'Money', 'money')}
-      ${gl.length ? `<div class="b-rsep" role="presentation"></div><div class="b-groups">${gl.map(g => `<button class="b-gb ${view.tab === 'group' && view.g === g.key ? 'on' : ''}" data-b="group" data-g="${esc(g.key)}"><span class="b-gbi" style="--h:${hue(g.key)}" aria-hidden="true">${esc(initials(g.name))}</span><span>${esc(g.name)}</span></button>`).join('')}</div>` : ''}
+      ${gl.length ? `<div class="b-rsep" role="presentation"></div><div class="b-groups">${gl.map(g => `<button class="b-gb ${view.tab === 'group' && view.g === g.key ? 'on' : ''}" data-b="group" data-g="${esc(g.key)}"><span class="b-gbi" style="--c:${hue(g.key)}" aria-hidden="true">${esc(initials(g.name))}</span><span>${esc(g.name)}</span></button>`).join('')}</div>` : ''}
       <div class="b-rbot"><button class="b-ri b-add" data-b="add" aria-label="Add">${ic('plus', 24)}</button>
         <button class="b-ri" data-b="settings">${bi('dots', 22)}<span>More</span><span class="sr"> settings and backup</span></button></div></nav>`;
   }
@@ -70,7 +70,7 @@
     const wrappable = s.gifts.filter(g => E.liveFor(s, g).length && E.isGot(g) && E.needsWrap(g));
     const wrappedN = wrappable.filter(E.isWrapped).length, givenN = s.gifts.filter(g => E.liveFor(s, g).length && g.stage === 'given').length;
     const pct = (part, whole) => whole > 0 ? Math.min(100, Math.round(part / whole * 100)) : 0;
-    const row = (done, label, value, part, whole, extra) => `<div class="b-row b-stat">${done ? check(true, label) : `<span class="b-pct ${extra || ''}">${pct(part, whole)}<small>%</small></span>`}<span class="b-rt"><b>${label}</b><small>${value}</small>${bar(part, whole, extra)}</span></div>`;
+    const row = (done, label, value, part, whole, extra) => `<div class="b-row b-stat">${done ? `<span class="b-pct b-full" role="img" aria-label="Done">${bi('check', 18)}</span>` : `<span class="b-pct ${extra || ''}">${pct(part, whole)}<small>%</small></span>`}<span class="b-rt"><b>${label}</b><small>${value}</small>${bar(part, whole, extra)}</span></div>`;
     const status = `<section class="b-card b-list" aria-label="Where we're at">
       ${t.totalC != null ? row(t.leftC >= 0 && t.got === t.gifts && t.gifts > 0, 'Budget', `${M(t.spentC)} of ${M(t.totalC)} · <span class="${t.leftC < 0 ? 'bad' : ''}">${t.leftC < 0 ? M(-t.leftC) + ' over' : M(t.leftC) + ' left'}</span>`, t.spentC, t.totalC, t.leftC < 0 ? 'over' : '') : `<button class="b-row" data-act="settings">${check(false)}<span class="b-rt"><b>Budget</b><small>${M(t.spentC)} spent · set a total</small></span>${bi('chev', 16)}</button>`}
       ${row(withIdea === t.people.length && t.people.length > 0, 'Everyone has an idea', `${withIdea} of ${t.people.length} people`, withIdea, t.people.length)}
@@ -78,11 +78,20 @@
       ${row(wrappable.length > 0 && wrappedN === wrappable.length, 'Wrapped', `${wrappedN} of ${wrappable.length} bought gifts`, wrappedN, wrappable.length)}
       ${row(t.gifts > 0 && givenN === t.gifts, 'Given', `${givenN} of ${t.gifts}`, givenN, t.gifts)}
     </section>`;
-    const todo = nu.all.length ? `<h2 class="b-h2">To do <span>${nu.all.length}</span></h2><section class="b-card b-list">${nu.all.slice(0, 6).map(x => `<button class="b-row" data-act="nx" data-k="${x.k}" data-ids="${x.ids.join(',')}">${check(false)}<span class="b-rt"><b>${esc(x.text)}</b></span>${bi('chev', 16)}</button>`).join('')}${nu.all.length > 6 ? `<button class="b-more" data-act="allnext">See all ${nu.all.length}</button>` : ''}</section>`
+    const todo = nu.all.length ? `<h2 class="b-h2">To do <span>${nu.all.length}</span></h2><section class="b-card b-list">${nu.all.slice(0, 6).map(todoRow).join('')}${nu.all.length > 6 ? `<button class="b-more" data-act="allnext">See all ${nu.all.length}</button>` : ''}</section>`
       : `<section class="b-card b-done">🎁 ${esc(nu.done)}</section>`;
     const ppl = `<h2 class="b-h2">People <button class="b-link" data-b="tab" data-k="people">All ${t.people.length}</button></h2>
       <section class="b-card b-list">${t.people.map(x => personRow(x)).join('')}</section>`;
     return head(dl > 0 ? 'Where we\'re at' : 'Merry Christmas', dl > 0 ? `<b>${dl}</b> ${dl === 1 ? 'day' : 'days'} to Christmas` : '') + status + todo + ppl;
+  }
+  // To do: a tick only where ticking really finishes it (it arrived / picked up). Everything else opens what you need.
+  const TODO_ICON = { late: 'truck', pickup: 'pin', tooLate: 'truck', orderBy: 'truck', noIdea: 'gift', over: 'money', buy: 'shop', wrap: 'ribbon' };
+  const TODO_GO = { late: 'Where to hide it', pickup: 'Where to hide it', tooLate: 'Open the gift', orderBy: 'See online orders', noIdea: 'Add an idea', over: 'See the numbers', buy: 'Open Shop', wrap: 'Open the wrap list' };
+  function todoRow(x) {
+    const tickable = (x.k === 'late' || x.k === 'pickup') && x.ids.length === 1;
+    if (tickable) return `<div class="b-row b-todo"><button class="b-tick" data-b="tick" data-id="${x.ids[0]}" aria-label="${x.k === 'pickup' ? 'Picked up' : "It's here"}: ${esc(x.text)}"><span class="b-check"></span></button>
+      <button class="b-rt b-gname" data-act="nx" data-k="${x.k}" data-ids="${x.ids.join(',')}"><b>${esc(x.text)}</b><small>Tick when it's ${x.k === 'pickup' ? 'picked up' : 'here'} · tap to pick a hiding spot</small></button></div>`;
+    return `<button class="b-row b-todo" data-act="nx" data-k="${x.k}" data-ids="${x.ids.join(',')}"><span class="b-ti" aria-hidden="true">${ic(TODO_ICON[x.k] || 'gift', 18)}</span><span class="b-rt"><b>${esc(x.text)}</b><small>${TODO_GO[x.k] || 'Open'}</small></span>${bi('chev', 16)}</button>`;
   }
   function personRow(x, opts) {
     const p = x.p, allBought = x.n > 0 && x.got === x.n;
@@ -120,7 +129,7 @@
     const gs = x.gifts.slice().sort((a, b) => order.indexOf(a.stage) - order.indexOf(b.stage));
     const back = view().from === 'group' && view().g ? 'group:' + view().g : 'people';
     return `<header class="b-head b-head-p"><button class="b-back" data-b="back" data-to="${esc(back)}" aria-label="Back">${ic('back', 20)}</button><div class="b-ht"></div><button class="b-icon" data-act="editperson" data-id="${p.id}" aria-label="Edit ${esc(p.name)}">${ic('edit', 18)}</button></header>
-      <section class="b-profile" style="--h:${hue(p.id)}">
+      <section class="b-profile" style="--c:${hue(p.id)}">
         <div class="b-cover" aria-hidden="true"></div>
         <label class="b-photo" aria-label="Add a photo of ${esc(p.name)}">${avatar(p, 92)}<span class="b-cam">${bi('camera', 16)}</span><input type="file" accept="image/*" data-b="photo" data-id="${p.id}" class="b-file"></label>
         <h1>${esc(p.name)}</h1>
@@ -146,7 +155,7 @@
   }
   function giftRow(g) {
     const done = g.stage === 'given';
-    return `<div class="b-row b-gift">${check(E.isGot(g), g.name)}<button class="b-rt b-gname" data-act="gift" data-id="${g.id}"><b>${esc(g.name)}</b><small>${A().giftMeta(g)}</small></button>
+    return `<div class="b-row b-gift"><span class="b-sd s-${g.stage}" role="img" aria-label="${E.STAGE_NAME[g.stage]}"></span><button class="b-rt b-gname" data-act="gift" data-id="${g.id}"><b>${esc(g.name)}</b><small>${A().giftMeta(g)}</small></button>
       ${done ? `<span class="b-tag">Given</span>` : `<button class="b-go" data-act="next" data-id="${g.id}">${A().nextLabel(g)}</button>`}</div>`;
   }
 
@@ -230,30 +239,43 @@
       };
     });
   }
+  const HINT = 'Try: "favorite color is blue", "shoe size 10.5", "wants a bike", "loves Lego", "allergic to nuts".';
   function previewHTML(r) {
-    if (!r.changes.length) return r.who ? '<p class="b-mute">Saved as a note. (Nothing to fill in found: try "favorite color is blue", "shoe size 10", "wants a bike", "loves Lego".)</p>' : '';
-    return `<p class="b-mute">${r.who ? `This updates <b>${esc(r.who.name)}</b>:` : 'Who is this about?'}</p><div class="b-did">${r.changes.map(c => `<span class="${c.kind}">${esc(PR.describe(c))}</span>`).join('')}</div>`;
+    const chips = r.changes.length ? `<div class="b-did">${r.changes.map(c => `<span class="${c.kind}">${esc(PR.describe(c))}</span>`).join('')}</div>` : '';
+    if (r.newName) return `<div class="b-new"><p><b>${esc(r.newName)}</b> isn't on your list yet.</p><button class="b-btn primary" data-b="addnew" data-name="${esc(r.newName)}">${ic('plus', 16)} Add ${esc(r.newName)} and save</button></div>${chips}${r.changes.length ? '' : `<p class="b-mute">${HINT}</p>`}`;
+    if (!r.who) return `<p class="b-mute">Who is this about? Start with their name ("Titus says…") or pick them below.</p>${chips}`;
+    if (!r.changes.length) return `<p class="b-mute">Saves as a note on <b>${esc(r.who.name)}</b>'s page. Nothing to fill in yet. ${HINT}</p>`;
+    return `<p class="b-mute">This updates <b>${esc(r.who.name)}</b>:</p>${chips}`;
   }
-  async function saveNote(text, pid) {
-    const s = st(), r = PR.parseNote(text, s, pid); if (!r.pid) return false;
+  async function saveNote(text, pid, force) {
+    const s = st(), r = PR.parseNote(text, s, pid, force); if (!r.pid) return false;
     await A().commit(PR.applyNote(s, r, text, today(), uid), r.changes.length ? `Updated ${r.who.name}: ${r.changes.length} change${r.changes.length === 1 ? '' : 's'}` : 'Note saved');
     return true;
   }
+  // "Titus' shoe size 10.5" when Titus isn't on the list: add him (on his own, no budget yet), then save the note to him
+  async function addNewAndSave(name, text) {
+    const s = st(), p = { id: uid(), name, budget: null, group: '', sizes: {}, likes: '', facts: {}, dislikes: [], notes: [] };
+    const s2 = { ...s, people: [...s.people, p] }, r = PR.parseNote(text, s2, p.id, true);
+    await A().commit(PR.applyNote(s2, r, text, today(), uid), `Added ${name}${r.changes.length ? ` with ${r.changes.length} detail${r.changes.length === 1 ? '' : 's'}` : ''}`);
+    A().go({ tab: 'person', pid: p.id });
+  }
   function noteSheet(pid) {
-    let who = pid || null;
+    let who = pid || null, forced = false;
     openSheet(`<h3>Add a note</h3><p class="sub">Write it how they said it. Favourites, sizes, likes and wishes fill in on their page.</p>
       <textarea id="bnt" rows="3" placeholder="${pid && P(pid) ? esc(E.clean(P(pid).name).split(' ')[0]) + ' says ' : 'Titus says his '}favorite color is blue and wants a skateboard"></textarea>
-      <div id="bwho" class="field hide"><label>Who is it about?</label><div class="chips">${st().people.map(p => `<button class="chip" data-p="${p.id}">${esc(p.name)}</button>`).join('')}</div></div>
       <div id="bnp" class="b-np" aria-live="polite"></div>
+      <div id="bwho" class="field hide"><label>Or pick who it's about</label><div class="chips">${st().people.map(p => `<button class="chip" data-p="${p.id}">${esc(p.name)}</button>`).join('')}</div></div>
       <div class="sticky"><button class="btn primary" id="ok" disabled>Save note</button></div>`, sheet => {
       const ta = sheet.querySelector('#bnt'), ok = sheet.querySelector('#ok');
-      const upd = () => { const r = PR.parseNote(ta.value, st(), who); const has = !!E.clean(ta.value);
-        sheet.querySelector('#bwho').classList.toggle('hide', !has || r.named);   // a name in the note picks the person; otherwise you see (and can change) who
+      const read = () => PR.parseNote(ta.value, st(), who, forced);
+      const upd = () => { const r = read(), has = !!E.clean(ta.value);
+        sheet.querySelector('#bwho').classList.toggle('hide', !has || (r.named && !r.newName && !forced));
         sheet.querySelectorAll('#bwho [data-p]').forEach(b => b.classList.toggle('on', b.dataset.p === r.pid));
         sheet.querySelector('#bnp').innerHTML = has ? previewHTML(r) : ''; ok.disabled = !has || !r.pid; };
-      ta.addEventListener('input', upd);
-      sheet.querySelector('#bwho').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; who = b.dataset.p; upd(); });
-      ok.onclick = async () => { const text = ta.value; const r = PR.parseNote(text, st(), who); closeSheet(); await saveNote(text, r.pid); };
+      ta.addEventListener('input', () => { forced = false; who = pid || null; upd(); });
+      sheet.querySelector('#bwho').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; who = b.dataset.p; forced = true; upd(); });
+      sheet.querySelector('#bnp').addEventListener('click', e => { const b = e.target.closest('[data-b="addnew"]'); if (!b) return; const text = ta.value; closeSheet(); addNewAndSave(b.dataset.name, text); });
+      ok.onclick = async () => { const text = ta.value, r = read(); closeSheet(); await saveNote(text, r.pid, forced); };
       setTimeout(() => ta.focus(), 60); upd();
     });
   }
@@ -283,12 +305,15 @@
   // ---------- actions ----------
   const view = () => A().view;
   document.addEventListener('click', ev => {
-    const el = ev.target.closest('[data-b]'); if (!el || document.querySelector('#layer').contains(el)) return;
+    const el = ev.target.closest('[data-b]'); if (!el || !el.isConnected || document.querySelector('#layer').contains(el)) return;   // sheet buttons are handled by the sheet (and may already be gone)
     const b = el.dataset.b, go = A().go;
     if (b === 'tab') return go({ tab: el.dataset.k });
     if (b === 'person') { const v = view(); return go({ tab: 'person', pid: el.dataset.id, from: v.tab, g: v.g }); }
     if (b === 'group') return go({ tab: 'group', g: el.dataset.g });
     if (b === 'back') { const to = el.dataset.to || 'people'; return to.startsWith('group:') ? go({ tab: 'group', g: to.slice(6) }) : go({ tab: to }); }
+    if (b === 'tick') { const g = st().gifts.find(y => y.id === el.dataset.id); if (!g) return;
+      el.querySelector('.b-check').classList.add('on'); el.querySelector('.b-check').innerHTML = bi('check', 14);
+      return setTimeout(() => A().commit({ ...st(), gifts: st().gifts.map(y => y.id === g.id ? E.moveTo(g, 'here') : y) }, `✓ ${g.name} is here`), 220); }
     if (b === 'pf') { peopleFilter = el.dataset.k; return A().render(); }
     if (b === 'add') return addChooser();
     if (b === 'settings') return A().settingsSheet();
@@ -296,11 +321,12 @@
     if (b === 'note') return noteSheet(null);
     if (b === 'gcost') return groupCostSheet(st().costs.find(c => c.id === el.dataset.id), el.dataset.g);
     if (b === 'savenote') { const ta = document.querySelector('#b-note'); return saveNote(ta.value, el.dataset.id); }
+    if (b === 'addnew') { const ta = document.querySelector('#b-note'); return addNewAndSave(el.dataset.name, ta ? ta.value : ''); }
   });
   document.addEventListener('input', ev => {
     if (ev.target.id !== 'b-note') return;
     const btn = document.querySelector('[data-b="savenote"]'), r = PR.parseNote(ev.target.value, st(), btn.dataset.id);
-    document.querySelector('#b-np').innerHTML = E.clean(ev.target.value) ? previewHTML(r) : ''; btn.disabled = !E.clean(ev.target.value);
+    document.querySelector('#b-np').innerHTML = E.clean(ev.target.value) ? previewHTML(r) : ''; btn.disabled = !E.clean(ev.target.value) || !r.pid;
   });
   document.addEventListener('change', async ev => {
     const inp = ev.target.closest('[data-b="photo"]'); if (!inp || !inp.files[0]) return;

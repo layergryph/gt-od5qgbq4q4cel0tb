@@ -37,7 +37,7 @@
 
   // split a note into short clauses: sentences, then "and/but" only where a new verb starts
   function clauses(text) {
-    return String(text || '').split(/[.!?;\n]+|,\s*(?=(?:and\s+)?(?:he|she|they|his|her|their)\b)|\s+and\s+(?=(?:he|she|they|his|her|their)\b)|,?\s+but\s+/i).map(s => clean(s).replace(/[,:\s]+$/, '')).filter(Boolean);
+    return String(text || '').split(/[!?;\n]+|\.(?!\d)|,\s*(?=(?:and\s+)?(?:he|she|they|his|her|their)\b)|\s+and\s+(?=(?:he|she|they|his|her|their)\b)|,?\s+but\s+/i).map(s => clean(s).replace(/[,:\s]+$/, '')).filter(Boolean);
   }
   function listOf(s) {   // "dinosaurs, Lego and art" -> 3 items
     return clean(s).replace(/^(?:a|an|the|some)\s+/i, '').split(/\s*,\s*|\s+and\s+|\s*&\s*/i).map(x => clean(x).replace(/^(?:a|an|the|some)\s+/i, '').replace(/\s+(?:anymore|any more|now|lately|these days|right now|at the moment|too|as well|please)$/i, '').replace(/[\s"'”’,]+$/,'')).filter(x => x && x.length <= 60);
@@ -62,9 +62,20 @@
     const t = key(text);
     const cands = state.people.map(p => ({ p, full: key(p.name), first: key(p.name).split(' ').filter(w => !/^(mr|mrs|ms|dr|aunt|uncle|grandma|grandpa|coach)\.?$/.test(w))[0] || key(p.name) }));
     for (const c of cands.sort((a, b) => b.full.length - a.full.length)) if (t.startsWith(c.full)) return { p: c.p, len: c.full.length };
-    for (const c of cands) if (c.first && new RegExp('^' + c.first.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + "(?:'s|’s|\\b)").test(t)) return { p: c.p, len: c.first.length };
+    for (const c of cands) if (c.first && new RegExp('^' + c.first.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + "(?:'s|’s|'|’|\\b)").test(t)) return { p: c.p, len: c.first.length };
     return null;
   }
+  // a name at the start that isn't on the list yet ("Titus' shoe size 10.5", "Maya says ..."), so the app can offer to add them
+  function guessName(text) {
+    const m = clean(text).match(/^([A-Za-z][A-Za-z.-]{1,20}(?:\s[A-Z][A-Za-z.-]{1,20})?)(?:'s|’s|'|’|\s+(?=(?:says|said|mentioned|told|wants|loves|likes|wears|needs|asked|hates|doesn't|doesnt)\b)|\s*:\s)/);
+    if (!m) return null;
+    const n = m[1];
+    if (SIZE_WORD[key(n)] || FACTS[key(n)] || FACT_ALIAS[key(n)]) return null;   // "pants: 32x30", "color: blue"
+    if (/^(he|she|they|his|her|their|i|my|we|our|you|your|it|this|that|someone|somebody|everyone|favorite|favourite|fav|shoe|shoes|size|no|also|so)$/i.test(n.split(' ')[0])) return null;
+    return n.split(' ').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
+  }
+  // known favourites, longest first, for "favorite color blue" (no "is")
+  const FACT_WORDS = [...Object.keys(FACTS), ...Object.keys(FACT_ALIAS)].sort((a, b) => b.length - a.length);
 
   function readClause(cl) {
     let s = clean(cl)
@@ -78,10 +89,15 @@
     // favourite X is Y  /  X is her favourite
     if ((m = s.match(/^(?:new\s+)?fav(?:ou?rite|e)?\s+([a-z][a-z \-]{0,24}?)\s+(?:is|are|=|:)\s+(?:now\s+)?(.+)$/i))) { out.push({ kind: 'fact', key: factKey(m[1]), value: cap(m[2].replace(/^(?:a|an|the)\s+/i, '')) }); return out; }
     if ((m = s.match(/^(.+?)\s+(?:is|are)\s+(?:his|her|their|my)\s+(?:new\s+)?fav(?:ou?rite|e)?\s+([a-z][a-z \-]{0,24})$/i))) { out.push({ kind: 'fact', key: factKey(m[2]), value: cap(m[1].replace(/^(?:a|an|the)\s+/i, '')) }); return out; }
+    if ((m = s.match(/^(?:new\s+)?fav(?:ou?rite|e)?\s+(.+)$/i))) {   // "favorite color blue", "fav snack - takis"
+      const rest = m[1], w = FACT_WORDS.find(k => key(rest).startsWith(k + ' ') || key(rest).startsWith(k + ':') || key(rest).startsWith(k + ' -'));
+      if (w) { const v = clean(rest.slice(w.length).replace(/^\s*(?:[:=\-–]|is|are)?\s*/i, '')); if (v) { out.push({ kind: 'fact', key: factKey(w), value: cap(v.replace(/^(?:a|an|the)\s+/i, '')) }); return out; } }
+    }
     // sizes
-    if ((m = s.match(new RegExp('^(?:wears\\s+(?:a\\s+)?|is\\s+(?:a\\s+)?|takes\\s+(?:a\\s+)?)?([a-z\\-]+)\\s+size\\s+(?:is\\s+(?:a\\s+)?|=\\s*)?' + SIZE_VAL + '$', 'i'))) && SIZE_WORD[key(m[1])]) { out.push({ kind: 'size', key: SIZE_WORD[key(m[1])], value: m[2].toUpperCase().length <= 3 ? m[2].toUpperCase() : cap(m[2]) }); return out; }
+    if ((m = s.match(new RegExp('^(?:wears\\s+(?:a\\s+)?|is\\s+(?:a\\s+)?|takes\\s+(?:a\\s+)?)?([a-z\\-]+)\\s+size\\s*(?:(?:is|in|of|=|:|-)\\s*(?:a\\s+)?)?' + SIZE_VAL + '$', 'i'))) && SIZE_WORD[key(m[1])]) { out.push({ kind: 'size', key: SIZE_WORD[key(m[1])], value: m[2].toUpperCase().length <= 3 ? m[2].toUpperCase() : cap(m[2]) }); return out; }
     if ((m = s.match(new RegExp('^(?:wears|takes|is|needs)\\s+(?:a\\s+)?(?:size\\s+)?' + SIZE_VAL + '\\s+(?:in\\s+)?([a-z\\-]+)$', 'i'))) && SIZE_WORD[key(m[2])]) { out.push({ kind: 'size', key: SIZE_WORD[key(m[2])], value: m[1].length <= 3 ? m[1].toUpperCase() : cap(m[1]) }); return out; }
-    if ((m = s.match(/^([a-z\-]+)\s+(?:are|is)\s+(?:a\s+)?(?:size\s+)?([a-z0-9./½\-]+(?:\s?(?:x|\/)\s?[0-9]+)?)$/i)) && SIZE_WORD[key(m[1])] && /\d|^(?:xx?s|s|m|l|xx?l|small|medium|large)$/i.test(m[2])) { out.push({ kind: 'size', key: SIZE_WORD[key(m[1])], value: m[2].length <= 3 ? m[2].toUpperCase() : cap(m[2]) }); return out; }
+    if ((m = s.match(new RegExp('^size\\s+' + SIZE_VAL + '\\s+(?:in\\s+|for\\s+)?([a-z\\-]+)$', 'i'))) && SIZE_WORD[key(m[2])]) { out.push({ kind: 'size', key: SIZE_WORD[key(m[2])], value: m[1].length <= 3 ? m[1].toUpperCase() : cap(m[1]) }); return out; }
+    if ((m = s.match(/^([a-z\-]+)(?:\s*[:=–-]\s*|\s+(?:(?:are|is|in)\s+)?)(?:a\s+)?(?:size\s+)?([a-z0-9./½\-]+(?:\s?(?:x|\/)\s?[0-9]+)?(?:\s(?:wide|narrow|tall|petite|toddler|youth|kids|w|t))?)$/i)) && SIZE_WORD[key(m[1])] && /\d|^(?:xx?s|s|m|l|xx?l|small|medium|large)$/i.test(m[2])) { out.push({ kind: 'size', key: SIZE_WORD[key(m[1])], value: m[2].length <= 3 ? m[2].toUpperCase() : cap(m[2]) }); return out; }
     if ((m = s.match(/^(?:wears|is)\s+(?:a\s+)?(?:size\s+)?(xx?s|s|m|l|xx?l|xxxl|small|medium|large|x-large|extra large)$/i))) { out.push({ kind: 'size', key: 'tops', value: m[1].length <= 4 ? m[1].toUpperCase() : cap(m[1]) }); return out; }
     // wants / asked for
     if ((m = s.match(/^(?:really\s+|still\s+)?(?:wants|want|asked for|asks for|is asking for|wishes for|is hoping for|hopes for|would love|'d love|needs a new|needs new|needs|has been asking for|keeps asking for|is begging for|begged for)\s+(?:a\s+new\s+|new\s+)?(.+)$/i))) { listOf(m[1]).forEach(v => out.push({ kind: 'want', value: cap(v) })); return out; }
@@ -93,12 +109,15 @@
     return out;
   }
 
-  function parseNote(text, state, pid) {
+  function parseNote(text, state, pid, force) {   // force: the person was picked by hand, so names in the text do not move it
     let t = clean(text), who = pid ? state.people.find(p => p.id === pid) : null;
     if (!t) return { pid: who ? who.id : null, who, changes: [], unknown: !who };
     const f = findPerson(t, state);
-    if (f) { who = f.p; t = clean(t.slice(f.len)); }   // a name in the note wins over the page it was typed on
-    else if (!f) t = t.replace(/^[A-Z][\w'’.-]*(?:\s[A-Z][\w'’.-]*)?\s+(?=(?:says|said|mentioned|told)\b)/, '');   // "Someone says ..." with no match
+    const newName = f ? null : guessName(t);
+    if (f) { if (!(force && who)) who = f.p; t = clean(t.slice(f.len)); }   // a name in the note wins over the page it was typed on
+    else if (newName) { if (!(force && who)) who = null; t = clean(t.slice(t.toLowerCase().indexOf(newName.toLowerCase()) + newName.length)); }
+    t = t.replace(/^(?:'s|’s|'|’|:|,|–|-)\s*/, '');
+    if (!f && !newName) t = t.replace(/^[A-Z][\w'’.-]*(?:\s[A-Z][\w'’.-]*)?\s+(?=(?:says|said|mentioned|told)\b)/, '');   // "Someone says ..." with no match
     const changes = [];
     for (const cl of clauses(t).flatMap(splitMore)) for (const c of readClause(cl)) {
       if (c.kind === 'fact') c.label = factLabel(c.key);
@@ -109,7 +128,7 @@
     const last = {}; changes.forEach((c, i) => { if (c.kind === 'fact' || c.kind === 'size') last[c.kind + ':' + c.key] = i; });
     const kept = changes.filter((c, i) => !(c.kind === 'fact' || c.kind === 'size') || last[c.kind + ':' + c.key] === i);
     if (who && E) kept.forEach(c => { if (c.kind === 'want') { const hit = E.alreadyGot(state, who.id, c.value).find(x => x.alike); c.already = hit ? hit.g.name : null; } });
-    return { pid: who ? who.id : null, who, changes: kept, unknown: !who, named: !!f };
+    return { pid: who ? who.id : null, who, changes: kept, unknown: !who, named: !!f || !!newName, newName: force && who ? null : newName };
   }
 
   // short sentence for the preview / the log: "Favourite colour → Blue"

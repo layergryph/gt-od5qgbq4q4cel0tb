@@ -1,0 +1,36 @@
+/* Look "Snowy Evening": sleigh red, slate night sky and gingerbread on fresh snow. Coolors "Scarlet Moonlight"
+ * (C03221 F7F7FF F2D0A4 545E75 3F826D, popular under christmas, read 2026-11-30; palette research #4), tuned for contrast.
+ * Flat (owner 2026-12-01: no shadows). The research warned red accent vs red "over budget": over budget here is amber-brown, always with the word "over". */
+:root{--bg1:#F5F6FB;--bg2:#ECEEF6;--dot:#DADDEA;--card:#FFFFFF;--card2:#EEF0F8;--line:#D8DCE8;--ink:#1A1F2E;--sub:#4A5268;--mute:#555E75;
+  --accent:#B0281A;--accent-ink:#FFFFFF;--gold:#7A5A1A;--soft:#EEF0F7;--good:#2F6E5B;--good-bg:#DFF0EA;--warn:#7A4E00;--warn-bg:#FBF0D2;--bad:#8A4B00;--bad-bg:#FBEBD6;
+  --s-idea:#9AA3B8;--s-ordered:#545E75;--s-here:#3F826D;--s-wrapped:#B07A3C;--s-given:#B0281A;
+  --x1:#B0281A;--x2:#3F4A66;--x3:#2F6E5B;--x4:#8A5A20;--x-ink:#FFFFFF;--rail-bg:#1C2235;--rail-ink:#B8C0D6;--rail-on:#FFFFFF;
+  --edge:1px solid var(--line);--sh:none;--sh-sm:none;--serif:ui-serif,"New York",Georgia,"Times New Roman",serif;
+  --glow1:transparent;--glow2:transparent;--glow3:transparent;--shadow:none;--shadow-lg:none;color-scheme:light}
+:root[data-theme="dark"]{--bg1:#10131C;--bg2:#141826;--dot:#262C40;--card:#1A1F2C;--card2:#20263A;--line:#2C3346;--ink:#EEF0F8;--sub:#B9C0D4;--mute:#A3AAC0;
+  --accent:#F07A6A;--accent-ink:#10131C;--gold:#F2D0A4;--soft:#222839;--good:#7FCFB4;--good-bg:#15302A;--warn:#F2C46B;--warn-bg:#332A18;--bad:#F2B26A;--bad-bg:#3A2A16;
+  --s-idea:#6A7390;--s-ordered:#9AA5C4;--s-here:#6FC2A5;--s-wrapped:#E0B07A;--s-given:#F07A6A;
+  --x1:#A8392C;--x2:#46527A;--x3:#2F7A63;--x4:#8A5E2A;--x-ink:#FFFFFF;--rail-bg:#0A0C13;--rail-ink:#A3AAC0;--rail-on:#FFFFFF;
+  --edge:1px solid var(--line);color-scheme:dark}
+.bgfx{display:none}
+h1{font-size:30px;font-weight:800;letter-spacing:-.01em}
+h2{color:var(--sub);letter-spacing:.12em;border-bottom:1px solid var(--line);padding-bottom:6px}
+.card,.hero,.pc,.pcard,.btn,.iconbtn,.look,.search{border:var(--edge);border-radius:16px;box-shadow:none}
+.hero{background:#1C2235;color:#F5F6FB;border-color:#1C2235} :root[data-theme="dark"] .hero{background:var(--card2);color:var(--ink);border-color:var(--line)}
+.hero > .k{color:#F2D0A4;font-weight:800} .hero .line,.hero .big small{color:#C9CFE0} :root[data-theme="dark"] .hero .line{color:var(--sub)}
+.hero .j{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#F5F6FB}
+.hero .big{font-weight:800;font-size:54px}
+.nxlist .nx,.gift,.sline{border-bottom:1px solid var(--line)}
+.go{border:1px solid var(--line);border-radius:10px}
+.btn.primary,:root[data-theme="dark"] .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.av{background:var(--x2);color:#FFFFFF}
+.chip.on,:root[data-theme="dark"] .chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.seg{border:var(--edge);background:var(--card);border-radius:12px} .seg button.on{background:var(--accent);color:var(--accent-ink);box-shadow:none}
+.fab,:root[data-theme="dark"] .fab{background:var(--accent);color:var(--accent-ink);border:0;border-radius:50%;box-shadow:none}
+nav{border-top:1px solid var(--line);background:var(--card)} nav button.tab.on{color:var(--accent)}
+.sh{background:var(--card2)}
+/* dark sleigh-night hero in light mode: every text inside it is light (QA contrast, build 7) */
+:root:not([data-theme="dark"]) .hero :is(.big small,.line,.line b,.note,p,small){color:#DDE2EE}
+:root:not([data-theme="dark"]) .hero :is(.big,.j b){color:#FFFFFF}
+:root:not([data-theme="dark"]) .hero :is(b.bad,.note.bad){color:#F7C07A}
+:root:not([data-theme="dark"]) .hero .link{color:#F2D0A4}

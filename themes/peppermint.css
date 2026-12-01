@@ -1,0 +1,32 @@
+/* Look "Peppermint Fir": candy-cane red and deep fir on mint snow. Coolors "Enchanted Forest" (EF233C D5F2E3 73BA9B 003E1F D90429,
+ * popular under both christmas and holiday, read 2026-11-30; palette research #5), tuned for contrast. Flat (owner 2026-12-01: no shadows).
+ * Red is festive decoration (wrapped, avatars, the + button); "over budget" is rust so it never reads as decoration. */
+:root{--bg1:#F3F8F4;--bg2:#E8F2EB;--dot:#D5E6DA;--card:#FFFFFF;--card2:#E3F1E8;--line:#CFE0D4;--ink:#0E2419;--sub:#3E5A4A;--mute:#4A6656;
+  --accent:#0B4A2A;--accent-ink:#FFFFFF;--gold:#6E5200;--soft:#E8F3EC;--good:#1D6B43;--good-bg:#DDF0E4;--warn:#7A4E00;--warn-bg:#FDF0CF;--bad:#A8380F;--bad-bg:#FBE3D9;
+  --s-idea:#8FA79A;--s-ordered:#6B4E8A;--s-here:#2E7D7A;--s-wrapped:#C8102E;--s-given:#0B4A2A;
+  --x1:#B80D2A;--x2:#0B4A2A;--x3:#236B50;--x4:#6E5200;--x-ink:#FFFFFF;--rail-bg:#0B3D23;--rail-ink:#BFD9C9;--rail-on:#FFFFFF;
+  --edge:1px solid var(--line);--sh:none;--sh-sm:none;--serif:ui-serif,"New York",Georgia,"Times New Roman",serif;
+  --glow1:transparent;--glow2:transparent;--glow3:transparent;--shadow:none;--shadow-lg:none;color-scheme:light}
+:root[data-theme="dark"]{--bg1:#08140E;--bg2:#0C1B13;--dot:#1B3326;--card:#10231A;--card2:#143024;--line:#234334;--ink:#E8F5EC;--sub:#B2CDBE;--mute:#9DBBAA;
+  --accent:#8FD3AE;--accent-ink:#08140E;--gold:#E9C46A;--soft:#16301F;--good:#7FD6A4;--good-bg:#12301F;--warn:#F1C46B;--warn-bg:#33281A;--bad:#F2905F;--bad-bg:#3A2219;
+  --s-idea:#6F8F7E;--s-ordered:#A98BD0;--s-here:#5FB8B2;--s-wrapped:#FF5A6E;--s-given:#8FD3AE;
+  --x1:#A3142E;--x2:#1F6B45;--x3:#2B7A5F;--x4:#7A6020;--x-ink:#FFFFFF;--rail-bg:#04100A;--rail-ink:#9DBBAA;--rail-on:#FFFFFF;
+  --edge:1px solid var(--line);color-scheme:dark}
+.bgfx{display:none}
+h1,.hero .big,.j b,.amt,.price,.sizes b{font-family:var(--serif)}
+h1{font-size:30px;font-weight:700}
+h2{color:var(--accent);letter-spacing:.14em;border-bottom:1px solid var(--line);padding-bottom:6px}
+.card,.hero,.pc,.pcard,.btn,.iconbtn,.look,.search{border:var(--edge);border-radius:14px;box-shadow:none}
+.hero{background:var(--card2)}
+.hero > .k{color:#B80D2A;font-weight:800} :root[data-theme="dark"] .hero > .k{color:#FF8A98}
+.hero .big{font-weight:700;font-size:52px}
+.j{background:var(--card);border:1px solid var(--line);border-radius:8px}
+.nxlist .nx,.gift,.sline{border-bottom:1px dashed var(--line)}
+.go{border:1px solid var(--line);border-radius:10px}
+.btn.primary,:root[data-theme="dark"] .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.av{background:var(--accent);color:var(--accent-ink)}
+.chip.on,:root[data-theme="dark"] .chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.seg{border:var(--edge);background:var(--card);border-radius:12px} .seg button.on{background:var(--accent);color:var(--accent-ink);box-shadow:none}
+.fab,:root[data-theme="dark"] .fab{background:#B80D2A;color:#FFFFFF;border:0;border-radius:16px;box-shadow:none}
+nav{border-top:1px solid var(--line);background:var(--card)} nav button.tab.on{color:var(--accent)}
+.sh{background:var(--card2)}

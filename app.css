@@ -151,3 +151,4 @@ button.row .main > span{display:block}
 .perrow label{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #bm button{font-size:13px;padding:9px 4px}
 .pmeta .link{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 10px}
+.brand .logo,.signoff img{box-shadow:none!important}
