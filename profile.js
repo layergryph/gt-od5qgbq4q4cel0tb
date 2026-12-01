@@ -2,7 +2,7 @@
  * Pure: no DOM. Sits beside engine.js (which the Excel tests prove) and never changes the money maths.
  *
  *   parseNote(text, state, pid?) -> { pid, who, changes:[...], unknown:bool }
- *       "Titus says his favorite color is blue"   -> fact  color = "Blue"
+ *       "Leo says his favorite color is blue"   -> fact  color = "Blue"
  *       "shoe size is 10" / "wears a size M"       -> size  shoes = "10" / tops = "M"
  *       "loves dinosaurs and Lego"                 -> like  "Dinosaurs", "Lego"
  *       "is allergic to nuts" / "hates socks"      -> dislike
@@ -57,7 +57,7 @@
     out.push(cur); return out;
   }
 
-  // who is the note about? a name at the start ("Titus says", "Grandma Rose said", "Titus's favorite ...")
+  // who is the note about? a name at the start ("Leo says", "Grandma Rose said", "Leo's favorite ...")
   function findPerson(text, state) {
     const t = key(text);
     const cands = state.people.map(p => ({ p, full: key(p.name), first: key(p.name).split(' ').filter(w => !/^(mr|mrs|ms|dr|aunt|uncle|grandma|grandpa|coach)\.?$/.test(w))[0] || key(p.name) }));
@@ -65,7 +65,7 @@
     for (const c of cands) if (c.first && new RegExp('^' + c.first.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + "(?:'s|’s|'|’|\\b)").test(t)) return { p: c.p, len: c.first.length };
     return null;
   }
-  // a name at the start that isn't on the list yet ("Titus' shoe size 10.5", "Maya says ..."), so the app can offer to add them
+  // a name at the start that isn't on the list yet ("Leo' shoe size 10.5", "Maya says ..."), so the app can offer to add them
   function guessName(text) {
     const m = clean(text).match(/^([A-Za-z][A-Za-z.-]{1,20}(?:\s[A-Z][A-Za-z.-]{1,20})?)(?:'s|’s|'|’|\s+(?=(?:says|said|mentioned|told|wants|loves|likes|wears|needs|asked|hates|doesn't|doesnt)\b)|\s*:\s)/);
     if (!m) return null;

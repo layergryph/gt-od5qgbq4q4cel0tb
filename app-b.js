@@ -1,6 +1,6 @@
 /* LayerGryph Christmas Gift Tracker: DRAFT B, "people-first" (owner idea 2026-12-01).
  * A side rail (Home · People · Shop · Money, then your groups, then ＋ and ⋯ at the bottom), a "where we're at" checklist Home,
- * people as profiles (photo, favourites, sizes, likes, a note box that reads "Titus says his favorite color is blue"),
+ * people as profiles (photo, favourites, sizes, likes, a note box that reads "Leo says his favorite color is blue"),
  * groups with their own pages and their own costs. Every buy/arrive/wrap/search/settings sheet is A's (app.js), so the
  * logic stays one tested thing. Same database as A: switching layouts never touches the data. */
 (function () {
@@ -209,7 +209,7 @@
     openSheet(`<h3>Add</h3><div class="b-choose">
       <button data-c="gift">${ic('gift', 24)}<b>Gift idea</b><small>For one person or a joint gift</small></button>
       <button data-c="person">${bi('user', 24)}<b>A person</b><small>On their own or in a group</small></button>
-      <button data-c="note">${bi('note', 24)}<b>A note</b><small>"Titus says his favorite color is blue"</small></button>
+      <button data-c="note">${bi('note', 24)}<b>A note</b><small>"Leo says his favorite color is blue"</small></button>
       <button data-c="many">${ic('people', 24)}<b>Several people</b><small>Type a list of names</small></button></div>`, sheet => sheet.addEventListener('click', e => {
       const b = e.target.closest('[data-c]'); if (!b) return; closeSheet();
       const v = A().view, pid = v.tab === 'person' ? v.pid : null;
@@ -220,7 +220,7 @@
     const gl = PR.groupList(st());
     let kind = groupName ? 'group' : 'solo', gsel = groupName || '';
     openSheet(`<h3>Add a person</h3>
-      <div class="twocol"><div class="field"><label for="bn">Name</label><input id="bn" autocomplete="off" placeholder="e.g. Titus"></div><div class="field"><label for="bb">Budget</label><input id="bb" inputmode="decimal" placeholder="$ (optional)"></div></div>
+      <div class="twocol"><div class="field"><label for="bn">Name</label><input id="bn" autocomplete="off" placeholder="e.g. Leo"></div><div class="field"><label for="bb">Budget</label><input id="bb" inputmode="decimal" placeholder="$ (optional)"></div></div>
       <div class="field"><label>On their own, or part of a group?</label><div class="seg" id="bk"><button class="${kind === 'solo' ? 'on' : ''}" data-k="solo">Individual</button><button class="${kind === 'group' ? 'on' : ''}" data-k="group">Group</button></div></div>
       <div id="bg" class="field ${kind === 'group' ? '' : 'hide'}">${gl.length ? `<div class="chips">${gl.map(g => `<button class="chip ${E.key(g.name) === E.key(gsel) ? 'on' : ''}" data-g="${esc(g.name)}">${esc(g.name)}</button>`).join('')}</div>` : ''}
         <input id="bgn" placeholder="${gl.length ? 'Or a new group name' : 'Group name, e.g. Kids, Family, Friends'}" value="${gl.some(g => E.key(g.name) === E.key(gsel)) ? '' : esc(gsel)}" autocomplete="off">
@@ -245,7 +245,7 @@
   function previewHTML(r) {
     const chips = r.changes.length ? `<div class="b-did">${r.changes.map(c => `<span class="${c.kind}">${esc(PR.describe(c))}</span>`).join('')}</div>` : '';
     if (r.newName) return `<div class="b-new"><p><b>${esc(r.newName)}</b> isn't on your list yet.</p><button class="b-btn primary" data-b="addnew" data-name="${esc(r.newName)}">${ic('plus', 16)} Add ${esc(r.newName)} and save</button></div>${chips}${r.changes.length ? '' : `<p class="b-mute">${HINT}</p>`}`;
-    if (!r.who) return `<p class="b-mute">Who is this about? Start with their name ("Titus says…") or pick them below.</p>${chips}`;
+    if (!r.who) return `<p class="b-mute">Who is this about? Start with their name ("Leo says…") or pick them below.</p>${chips}`;
     if (!r.changes.length) return `<p class="b-mute">Saves as a note on <b>${esc(r.who.name)}</b>'s page. Nothing to fill in yet. ${HINT}</p>`;
     return `<p class="b-mute">This updates <b>${esc(r.who.name)}</b>:</p>${chips}`;
   }
@@ -254,7 +254,7 @@
     await A().commit(PR.applyNote(s, r, text, today(), uid), r.changes.length ? `Updated ${r.who.name}: ${r.changes.length} change${r.changes.length === 1 ? '' : 's'}` : 'Note saved');
     return true;
   }
-  // "Titus' shoe size 10.5" when Titus isn't on the list: add him (on his own, no budget yet), then save the note to him
+  // "Leo' shoe size 10.5" when Leo isn't on the list: add him (on his own, no budget yet), then save the note to him
   async function addNewAndSave(name, text) {
     const s = st(), p = { id: uid(), name, budget: null, group: '', sizes: {}, likes: '', facts: {}, dislikes: [], notes: [] };
     const s2 = { ...s, people: [...s.people, p] }, r = PR.parseNote(text, s2, p.id, true);
@@ -265,7 +265,7 @@
     let who = pid || null, forced = false;
     const named = pid && P(pid) ? esc(E.clean(P(pid).name).split(' ')[0]) : '';
     openSheet(`<h3>${named ? 'Quick note for ' + named : 'Add a note'}</h3><p class="sub">Write it how they said it, or jot an idea. Favourites, sizes, likes and wishes fill in on their page.</p>
-      <textarea id="bnt" rows="3" placeholder="${pid && P(pid) ? esc(E.clean(P(pid).name).split(' ')[0]) + ' says ' : 'Titus says his '}favorite color is blue and wants a skateboard"></textarea>
+      <textarea id="bnt" rows="3" placeholder="${pid && P(pid) ? esc(E.clean(P(pid).name).split(' ')[0]) + ' says ' : 'Leo says his '}favorite color is blue and wants a skateboard"></textarea>
       <div id="bnp" class="b-np" aria-live="polite"></div>
       <div id="bwho" class="field hide"><label>Or pick who it's about</label><div class="chips">${st().people.map(p => `<button class="chip" data-p="${p.id}">${esc(p.name)}</button>`).join('')}</div></div>
       <div class="sticky"><button class="btn primary" id="ok" disabled>Save note</button></div>`, sheet => {

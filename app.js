@@ -4,7 +4,7 @@
  * when window.GTB exists, render() hands the page to GTB.render(view). Same data, same database. */
 (function () {
   'use strict';
-  const APP_BUILD = '8';
+  const APP_BUILD = '9';
   const E = window.GTEngine, S = window.GTStore, LG = window.LG;
   const $ = s => document.querySelector(s), app = $('#app');
   const esc = LG.esc, uid = LG.uid, toast = LG.toast, openSheet = LG.openSheet, closeSheet = LG.closeSheet;
@@ -445,6 +445,7 @@
       <div class="twobtn"><button class="btn" data-x="backup">Save backup</button><button class="btn" data-x="restore">Restore</button></div>
       <button class="btn" data-x="csv">Export for Excel / Sheets</button><button class="btn" data-x="share">Share the list as text</button>
       ${st.demo ? '<button class="btn danger" data-x="clear">Clear the example family</button>' : '<button class="btn" data-x="demo">Try the example family</button>'}
+      ${!st.demo && (state.people.length || state.gifts.length || state.costs.length) ? '<button class="btn danger" data-x="erase">Erase everything and start over</button>' : ''}
       <input type="file" id="file" accept="application/json,.json" class="hide">
       <div class="sticky"><button class="btn primary" id="ok">Done</button></div>`, sheet => {
       sheet.querySelector('#ok').onclick = async () => {
@@ -452,20 +453,32 @@
         state = { ...state, settings: { ...state.settings, total: parseMoney(sheet.querySelector('#tot').value), xmas: E.isDate(xd) ? xd : null, orderBy: E.isDate(ob) && ob !== E.orderByOf({ settings: { ...state.settings, orderBy: null } }, today()) ? ob : state.settings.orderBy && E.isDate(ob) ? ob : null } };
         await S.save(state); closeSheet(); render(); };
       sheet.addEventListener('click', async e => {
-        const lk = e.target.closest('[data-look]'); if (lk) { state.settings.skin = lk.dataset.look; await S.save(state); applyTheme(); sheet.querySelectorAll('[data-look]').forEach(x => x.classList.toggle('on', x === lk)); return render(); }
-        const th = e.target.closest('[data-th]'); if (th) { state.settings.theme = th.dataset.th; await S.save(state); applyTheme(); sheet.querySelectorAll('[data-th]').forEach(x => x.classList.toggle('on', x === th)); sheet.querySelector('#thnote').textContent = themeNote(); return render(); }
-        const ui = e.target.closest('[data-ui]'); if (ui) { try { localStorage.setItem('gt-ui', ui.dataset.ui); } catch (err) {} const u = new URL(location.href); u.searchParams.delete('ui'); u.searchParams.delete('sheet'); location.replace(u.pathname + u.search); return; }
-        const b = e.target.closest('[data-x]'); if (!b) return;
+        const lk = e.target.closest('button[data-look]'); if (lk) { state.settings.skin = lk.dataset.look; await S.save(state); applyTheme(); sheet.querySelectorAll('[data-look]').forEach(x => x.classList.toggle('on', x === lk)); return render(); }
+        const th = e.target.closest('button[data-th]'); if (th) { state.settings.theme = th.dataset.th; await S.save(state); applyTheme(); sheet.querySelectorAll('[data-th]').forEach(x => x.classList.toggle('on', x === th)); sheet.querySelector('#thnote').textContent = themeNote(); return render(); }
+        const ui = e.target.closest('button[data-ui]'); /* button only: <html data-ui="b"> matched too, so in People-first every Settings button reloaded the page */ if (ui) { try { localStorage.setItem('gt-ui', ui.dataset.ui); } catch (err) {} const u = new URL(location.href); u.searchParams.delete('ui'); u.searchParams.delete('sheet'); location.replace(u.pathname + u.search); return; }
+        const b = e.target.closest('button[data-x]'); if (!b) return;
         const x = b.dataset.x;
         if (x === 'backup') return S.download(S.backupBlob(state), `gift-tracker-backup-${today()}.json`);
         if (x === 'csv') return S.download(new Blob([S.giftsCsv(state, E)], { type: 'text/csv' }), `christmas-gifts-${today()}.csv`);
         if (x === 'restore') return sheet.querySelector('#file').click();
         if (x === 'share') { const txt = E.shareText(state, today()); try { if (navigator.share) await navigator.share({ text: txt }); else { await navigator.clipboard.writeText(txt); toast('Copied the list'); } } catch (err) {} return; }
         if (x === 'demo') { closeSheet(); return loadDemo(); }
+        if (x === 'erase') { closeSheet(); return eraseSheet(); }
         if (x === 'clear') { closeSheet(); return commit(upgrade({ ...S.blank(), settings: { theme: state.settings.theme, skin: state.settings.skin } }), 'Example family cleared'); }
       });
       sheet.querySelector('#file').onchange = async e => { const f = e.target.files[0]; if (!f) return;
         try { const s = S.parseBackup(await f.text()); closeSheet(); await commit(upgrade(s), 'Backup restored'); } catch (err) { toast('That file is not a Gift Tracker backup'); } };
+    });
+  }
+  // Owner 2026-12-01: a real way to wipe real names (new year, handing the phone on, testing). Two taps, backup offered first, Undo on the toast.
+  function eraseSheet() {
+    const n = state.people.length, g = state.gifts.length;
+    openSheet(`<h3>Erase everything?</h3><p class="note">This removes ${n} ${n === 1 ? 'person' : 'people'}, ${g} ${g === 1 ? 'gift' : 'gifts'}, every note, photo and cost from this phone. Your look and light/dark stay. Save a backup first if you might want it back later.</p>
+      <button class="btn" id="ebk">Save a backup first</button>
+      <div class="sticky twobtn"><button class="btn" id="eno">Keep everything</button><button class="btn danger" id="eyes">Erase everything</button></div>`, sheet => {
+      sheet.querySelector('#ebk').onclick = () => S.download(S.backupBlob(state), `gift-tracker-backup-${today()}.json`);
+      sheet.querySelector('#eno').onclick = () => closeSheet();
+      sheet.querySelector('#eyes').onclick = async () => { closeSheet(); await commit(upgrade({ ...S.blank(), settings: { theme: state.settings.theme, skin: state.settings.skin } }), 'Everything erased'); };
     });
   }
   function themeNote() {
