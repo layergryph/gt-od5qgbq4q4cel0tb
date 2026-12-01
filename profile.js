@@ -84,6 +84,8 @@
       .replace(new RegExp('^' + PRON + "(?:'s|’s)?\\s+", 'i'), m => /^(his|her|their|my)\s/i.test(m) ? '' : m.replace(new RegExp('^' + PRON + '\\s+', 'i'), ''))
       .replace(/^(?:'s|’s)\s+/i, '');
     s = s.replace(/^(?:is|'s)\s+(?=(?:really\s+)?(?:into|obsessed|allergic|crazy|mad|big))/i, 'is ');
+    // time words don't change the meaning: "she now wears shoe size 3", "shoe size is now 3", "currently takes a medium"
+    s = s.replace(/^(?:now|currently|still|actually|usually)\s+/i, '').replace(/(^|\s)(is|are|in|wears|takes)\s+(?:now|currently|still|actually)\s+/i, '$1$2 ');
     const out = [];
     let m;
     // favourite X is Y  /  X is her favourite

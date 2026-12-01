@@ -147,3 +147,18 @@ html[data-ui="b"][data-theme="dark"]{--b-rail-bg:color-mix(in srgb,var(--card) 8
 .b-sd.s-ordered{background:var(--s-ordered)}.b-sd.s-here{background:var(--s-here)}.b-sd.s-wrapped{background:var(--s-wrapped)}.b-sd.s-given{background:var(--s-given)}
 .b-sd.s-idea{background:transparent;border:2px solid var(--s-idea)}
 .b-pct.b-full{width:30px;height:30px;margin-right:14px;border-radius:50%;background:var(--good);color:var(--card);display:grid;place-items:center}
+/* build 8 (owner 2026-12-01): person rows = the person + a notepad for a quick note or idea; profiles typed in by hand */
+.b-prow{padding:0 4px 0 0;gap:0}
+.b-pmain{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left;padding:12px 6px 12px 14px;min-height:56px;color:var(--ink);background:none;border:0}
+.b-pmain:active{background:var(--soft)}
+.b-nb{width:44px;height:44px;margin:2px;flex:none;display:grid;place-items:center;border-radius:50%;color:var(--accent);background:var(--soft);border:0}
+.b-nb:active{background:var(--line)}
+.b-fill{width:100%;flex:none}
+.b-empty .b-fill{margin:2px 0}
+.b-compose label{display:flex;flex-direction:column;gap:3px}
+.b-compose label b{display:flex;align-items:center;gap:6px;color:var(--accent)}
+.b-compose label small{color:var(--sub);font-size:13.5px}
+.b-sz{gap:10px}
+.b-sz small{display:block;color:var(--sub);font-size:12.5px;font-weight:700;margin-bottom:4px}
+.b-sz input{width:100%}
+.b-other{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}

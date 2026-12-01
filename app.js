@@ -4,7 +4,7 @@
  * when window.GTB exists, render() hands the page to GTB.render(view). Same data, same database. */
 (function () {
   'use strict';
-  const APP_BUILD = '7';
+  const APP_BUILD = '8';
   const E = window.GTEngine, S = window.GTStore, LG = window.LG;
   const $ = s => document.querySelector(s), app = $('#app');
   const esc = LG.esc, uid = LG.uid, toast = LG.toast, openSheet = LG.openSheet, closeSheet = LG.closeSheet;

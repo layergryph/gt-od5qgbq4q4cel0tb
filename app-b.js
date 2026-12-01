@@ -15,7 +15,7 @@
   const ic = (n, w) => A().ic(n, w);
   const B_ICON = {
     camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
-    note: '<path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8 12h8M8 16h6"/>',
+    note: '<path d="M13 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/><path d="M8 10h4M8 14h3"/><path d="M18.4 3.6a2 2 0 0 1 2.9 2.9L14 13.8l-3.6.9.9-3.6z"/>',
     dots: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
     chev: '<path d="M9 5l7 7-7 7"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>',
     group: '<circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c0-3.3 2.7-6 6-6s6 2.7 6 6M14 14.3c.6-.2 1.3-.3 2-.3 3.3 0 6 2.7 6 6"/>',
@@ -96,11 +96,12 @@
   function personRow(x, opts) {
     const p = x.p, allBought = x.n > 0 && x.got === x.n;
     const latest = (p.notes || [])[0];
-    return `<button class="b-row b-prow" data-b="person" data-id="${p.id}">${avatar(p, 40)}
+    // two taps side by side: the person (opens their page) and a notepad (a quick note or idea about them, from anywhere)
+    return `<div class="b-row b-prow"><button class="b-pmain" data-b="person" data-id="${p.id}">${avatar(p, 40)}
       <span class="b-rt"><b>${esc(p.name)}${allBought ? ` <span class="b-ok">${bi('check', 13)}</span>` : ''}</b>
         <small>${x.n ? `${x.got} of ${x.n} bought` : 'No idea yet'} · ${x.leftC == null ? M(x.spentC) + ' spent' : `<span class="${x.leftC < 0 ? 'bad' : ''}">${x.leftC < 0 ? M(-x.leftC) + ' over' : M(x.leftC) + ' left'}</span>`}</small>
         ${opts && opts.note && latest ? `<small class="b-quote">“${esc(latest.text.length > 70 ? latest.text.slice(0, 68) + '…' : latest.text)}” · ${ago(latest.date)}</small>` : ''}
-        ${bar(x.got, x.n)}</span>${bi('chev', 16)}</button>`;
+        ${bar(x.got, x.n)}</span></button><button class="b-nb" data-b="qnote" data-id="${p.id}" aria-label="Quick note or idea for ${esc(p.name)}">${bi('note', 20)}</button></div>`;
   }
 
   // ---------- People: profiles, by group ----------
@@ -136,21 +137,22 @@
         <div class="b-tags">${p.group ? `<button class="b-tag" data-b="group" data-g="${esc(E.key(p.group))}">${bi('group', 14)} ${esc(p.group)}</button>` : `<span class="b-tag mute">${bi('user', 14)} Individual</span>`}<span class="b-tag ${x.step.k}">${esc(x.step.text)}</span></div>
         <div class="b-money">${x.budgetC == null ? `<b>${M(x.spentC)}</b> spent · no budget` : `<b>${M(x.spentC)}</b> of ${M(x.budgetC)} · <span class="${x.leftC < 0 ? 'bad' : 'good'}">${x.leftC < 0 ? M(-x.leftC) + ' over' : M(x.leftC) + ' left'}</span>`}${x.budgetC ? bar(x.spentC, x.budgetC, x.leftC < 0 ? 'over' : '') : ''}${x.overC > 0 ? `<small class="bad">Ideas add up to ${M(x.plannedC)}: ${M(x.overC)} over</small>` : ''}</div>
       </section>
+      <h2 class="b-h2">Sizes &amp; favourites<button class="b-link" data-b="about" data-id="${p.id}">${ic('edit', 16)} Edit</button></h2>
+      <section class="b-card b-about">
+        ${facts.length || sizes.length ? `<div class="b-facts">${sizes.map(([k, v]) => `<div><small>${esc(E.SIZE_NAME[k] || k)} size</small><b>${esc(v)}</b></div>`).join('')}${facts.map(([k, v]) => `<div><small>${esc(PR.factLabel(k))}</small><b>${swatch(v)}${esc(v)}</b></div>`).join('')}</div>`
+          : `<button class="b-btn b-fill" data-b="about" data-id="${p.id}">${ic('plus', 16)} Add sizes and favourites</button>`}
+        ${likes.length ? `<div class="b-chips"><small>Into</small>${likes.map(l => `<span class="b-chip">${esc(l)}</span>`).join('')}</div>` : ''}
+        ${dislikes.length ? `<div class="b-chips"><small>Not</small>${dislikes.map(l => `<span class="b-chip no">${esc(l)}</span>`).join('')}</div>` : ''}
+      </section>
+      <h2 class="b-h2">Gift ideas <span>${x.n}</span><button class="b-link" data-act="add" data-pid="${p.id}">${ic('plus', 16)} Idea</button></h2>
+      <section class="b-card b-list">${gs.length ? gs.map(giftRow).join('') : `<div class="b-empty"><button class="b-btn primary b-fill" data-act="add" data-pid="${p.id}">${ic('plus', 16)} Add a gift idea for ${esc(E.clean(p.name).split(' ')[0])}</button></div>`}
+        <button class="b-more" data-act="wish" data-pid="${p.id}">${ic('list', 16)} Type a wish list</button></section>
       <section class="b-card b-compose" data-b="compose">
-        <label for="b-note"><b>What did ${esc(E.clean(p.name).split(' ')[0])} mention?</b></label>
+        <label for="b-note"><b>${bi('note', 18)} Quick note</b><small>What did ${esc(E.clean(p.name).split(' ')[0])} mention? Sizes, favourites and wishes fill in above.</small></label>
         <textarea id="b-note" rows="2" placeholder="e.g. her favorite color is purple, shoe size 2, wants roller skates"></textarea>
         <div id="b-np" class="b-np" aria-live="polite"></div>
         <button class="b-btn primary" data-b="savenote" data-id="${p.id}" disabled>Save note</button>
       </section>
-      <h2 class="b-h2">About</h2>
-      <section class="b-card b-about">
-        ${facts.length || sizes.length ? `<div class="b-facts">${facts.map(([k, v]) => `<div><small>${esc(PR.factLabel(k))}</small><b>${swatch(v)}${esc(v)}</b></div>`).join('')}${sizes.map(([k, v]) => `<div><small>${esc(E.SIZE_NAME[k] || k)} size</small><b>${esc(v)}</b></div>`).join('')}</div>` : `<p class="b-mute">Nothing yet. Type what ${esc(E.clean(p.name).split(' ')[0])} says in the box above: favourite colour, sizes, what they're into.</p>`}
-        ${likes.length ? `<div class="b-chips"><small>Into</small>${likes.map(l => `<span class="b-chip">${esc(l)}</span>`).join('')}</div>` : ''}
-        ${dislikes.length ? `<div class="b-chips"><small>Not</small>${dislikes.map(l => `<span class="b-chip no">${esc(l)}</span>`).join('')}</div>` : ''}
-      </section>
-      <h2 class="b-h2">Gifts <span>${x.n}</span><button class="b-link" data-act="add" data-pid="${p.id}">${ic('plus', 16)} Idea</button></h2>
-      <section class="b-card b-list">${gs.length ? gs.map(giftRow).join('') : `<div class="b-empty">No gift ideas for ${esc(p.name)} yet.</div>`}
-        <button class="b-more" data-act="wish" data-pid="${p.id}">${ic('list', 16)} Type a wish list</button></section>
       ${(p.notes || []).length ? `<h2 class="b-h2">Notes <span>${p.notes.length}</span></h2><section class="b-card b-notes">${p.notes.slice(0, 20).map(n => `<div class="b-nt"><small>${ago(n.date)}</small><p>${esc(n.text)}</p>${n.did && n.did.length ? `<div class="b-did">${n.did.map(d => `<span>${esc(d)}</span>`).join('')}</div>` : ''}</div>`).join('')}</section>` : ''}`;
   }
   function giftRow(g) {
@@ -261,7 +263,8 @@
   }
   function noteSheet(pid) {
     let who = pid || null, forced = false;
-    openSheet(`<h3>Add a note</h3><p class="sub">Write it how they said it. Favourites, sizes, likes and wishes fill in on their page.</p>
+    const named = pid && P(pid) ? esc(E.clean(P(pid).name).split(' ')[0]) : '';
+    openSheet(`<h3>${named ? 'Quick note for ' + named : 'Add a note'}</h3><p class="sub">Write it how they said it, or jot an idea. Favourites, sizes, likes and wishes fill in on their page.</p>
       <textarea id="bnt" rows="3" placeholder="${pid && P(pid) ? esc(E.clean(P(pid).name).split(' ')[0]) + ' says ' : 'Titus says his '}favorite color is blue and wants a skateboard"></textarea>
       <div id="bnp" class="b-np" aria-live="polite"></div>
       <div id="bwho" class="field hide"><label>Or pick who it's about</label><div class="chips">${st().people.map(p => `<button class="chip" data-p="${p.id}">${esc(p.name)}</button>`).join('')}</div></div>
@@ -277,6 +280,34 @@
       sheet.querySelector('#bnp').addEventListener('click', e => { const b = e.target.closest('[data-b="addnew"]'); if (!b) return; const text = ta.value; closeSheet(); addNewAndSave(b.dataset.name, text); });
       ok.onclick = async () => { const text = ta.value, r = read(); closeSheet(); await saveNote(text, r.pid, forced); };
       setTimeout(() => ta.focus(), 60); upd();
+    });
+  }
+  // typing it in by hand: sizes, favourites, what they're into / not into. Blank a box to remove it.
+  const COMMON_FACTS = ['color', 'food', 'treat', 'animal', 'show', 'game'];
+  const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
+  function aboutSheet(pid) {
+    const p = P(pid); if (!p) return;
+    const facts = p.facts || {}, keys = [...COMMON_FACTS, ...Object.keys(facts).filter(k => !COMMON_FACTS.includes(k) && E.clean(facts[k]))];
+    const first = esc(E.clean(p.name).split(' ')[0]);
+    openSheet(`<h3>${first}'s sizes &amp; favourites</h3>
+      <div class="field"><label>Sizes</label><div class="twocol b-sz">${E.SIZES.map(k => `<div><small>${E.SIZE_NAME[k]}</small><input data-size="${k}" aria-label="${E.SIZE_NAME[k]} size" value="${esc((p.sizes || {})[k] || '')}" autocomplete="off"></div>`).join('')}</div></div>
+      <div class="field"><label>Favourites</label><div class="twocol b-sz">${keys.map(k => `<div><small>${esc(cap1(PR.factLabel(k).replace(/^Favourite /, '')))}</small><input data-fact="${esc(k)}" aria-label="${esc(PR.factLabel(k))}" value="${esc(facts[k] || '')}" autocomplete="off"></div>`).join('')}</div>
+        <div class="twocol b-sz b-other"><div><small>Another favourite</small><input id="ofk" placeholder="e.g. team" aria-label="Another favourite: what" autocomplete="off"></div><div><small>is</small><input id="ofv" placeholder="e.g. Cubs" aria-label="Another favourite: value" autocomplete="off"></div></div></div>
+      <div class="field"><label for="al">Into</label><input id="al" value="${esc(PR.likesOf(p).join(', '))}" placeholder="Lego, horses, art" autocomplete="off"></div>
+      <div class="field"><label for="ad">Not into</label><input id="ad" value="${esc((p.dislikes || []).join(', '))}" placeholder="Slime, nuts" autocomplete="off"></div>
+      <p class="note">Separate with commas. Blank a box to remove it.</p>
+      <div class="sticky"><button class="btn primary" id="ok">Save</button></div>`, sheet => {
+      sheet.querySelector('#ok').onclick = async () => {
+        const sizes = {}, fx = {};
+        sheet.querySelectorAll('[data-size]').forEach(i => { if (E.clean(i.value)) sizes[i.dataset.size] = E.clean(i.value); });
+        sheet.querySelectorAll('[data-fact]').forEach(i => { if (E.clean(i.value)) fx[i.dataset.fact] = E.clean(i.value); });
+        const ok = E.clean(sheet.querySelector('#ofk').value).toLowerCase().replace(/^fav(ou?rite)?\s+/, ''), ov = E.clean(sheet.querySelector('#ofv').value);
+        if (ok && ov) fx[ok] = ov;
+        const list = v => v.split(/\s*,\s*/).map(E.clean).filter(Boolean).filter((x, i, a) => a.findIndex(y => E.key(y) === E.key(x)) === i);   // "Horses, horses" -> once
+        const likes = list(sheet.querySelector('#al').value), dislikes = list(sheet.querySelector('#ad').value);
+        const s = st(); closeSheet();
+        await A().commit({ ...s, people: s.people.map(x => x.id === pid ? { ...x, sizes, facts: fx, likes: likes.join(', '), likesList: undefined, dislikes } : x) }, `Saved ${E.clean(p.name)}'s details`);
+      };
     });
   }
   function groupCostSheet(c, groupName) {
@@ -319,6 +350,8 @@
     if (b === 'settings') return A().settingsSheet();
     if (b === 'addperson') return addPersonSheet(el.dataset.g || '');
     if (b === 'note') return noteSheet(null);
+    if (b === 'qnote') return noteSheet(el.dataset.id);
+    if (b === 'about') return aboutSheet(el.dataset.id);
     if (b === 'gcost') return groupCostSheet(st().costs.find(c => c.id === el.dataset.id), el.dataset.g);
     if (b === 'savenote') { const ta = document.querySelector('#b-note'); return saveNote(ta.value, el.dataset.id); }
     if (b === 'addnew') { const ta = document.querySelector('#b-note'); return addNewAndSave(el.dataset.name, ta ? ta.value : ''); }
@@ -335,6 +368,6 @@
   });
   // A's "editperson" handler lives in app.js; B gives the edit sheet the extra fields through A's personSheet (it keeps facts/notes/photo)
 
-  function sheet(name) { if (name === 'note') noteSheet(LG.params.get('pid')); else if (name === 'addperson') addPersonSheet(LG.params.get('g') || ''); else if (name === 'add') addChooser(); else if (name === 'gcost') groupCostSheet(null, LG.params.get('g') || ''); }
+  function sheet(name) { if (name === 'note') noteSheet(LG.params.get('pid')); else if (name === 'addperson') addPersonSheet(LG.params.get('g') || ''); else if (name === 'add') addChooser(); else if (name === 'gcost') groupCostSheet(null, LG.params.get('g') || ''); else if (name === 'about') aboutSheet(LG.params.get('pid')); }
   window.GTB = { render, sheet };
 })();
